@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Nhập Môn Ngành CNTT • DUT & Kiến tập FPT Software</title>
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            dut: {
+              navy: '#0A2E5C',
+              blue: '#0F4C81',
+              sky: '#1E6AA8',
+              gold: '#F2B705',
+              yellow: '#FACC15',
+            },
+            fpt: {
+              orange: '#F26F21',
+              light: '#FFF3EB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .perspective-1000 { perspective: 1200px; }
+    .flip-card-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+    @keyframes pulse-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .timer-critical { animation: pulse-fast 1s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    mark.hl { background: #FACC15; color: #0A2E5C; padding: 0 2px; border-radius: 3px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-dut-gold/30">
+
+  <!-- TOP HEADER / NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-dut-navy text-white shadow-lg border-b-4 border-dut-gold">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left group shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-dut-gold text-dut-navy flex items-center justify-center font-extrabold text-sm shadow-md group-hover:scale-105 transition-transform">
+            DUT
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-bold text-sm tracking-tight text-white flex items-center gap-1.5">
+              <span>Nhập môn ngành CNTT</span>
+              <span class="text-[10px] font-mono-num bg-fpt-orange text-white px-1.5 py-0.5 rounded font-bold">+FPT</span>
+            </div>
+            <div class="text-[11px] text-blue-200">ĐH Bách khoa – ĐHĐN • 135 Câu & 54 Thẻ</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+          <button data-nav="home" onclick="switchView('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Tổng quan</button>
+          <button data-nav="exam" onclick="switchView('exam')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Thi thử 50c</button>
+          <button data-nav="practice" onclick="switchView('practice')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Luyện tập</button>
+          <button data-nav="notebook" onclick="switchView('notebook')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Sổ tay</button>
+          <button data-nav="flashcards" onclick="switchView('flashcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Flashcards</button>
+          <button data-nav="cheatsheet" onclick="switchView('cheatsheet')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all">Cheat Sheet</button>
+        </nav>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="exportProgress()" title="Xuất tiến độ (JSON)" class="hidden sm:flex p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold items-center gap-1">📤 <span class="hidden xl:inline">Xuất</span></button>
+          <label title="Nhập tiến độ (JSON)" class="hidden sm:flex p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold items-center gap-1 cursor-pointer">
+            📥 <span class="hidden xl:inline">Nhập</span>
+            <input type="file" accept="application/json" class="hidden" onchange="importProgress(event)" />
+          </label>
+          <button onclick="toggleTheme()" id="theme-toggle" title="Chuyển chế độ Sáng / Tối"
+            class="p-2 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors text-dut-yellow flex items-center gap-1.5 text-xs font-semibold">
+            <span id="theme-icon">🌙</span>
+            <span class="hidden md:inline text-white" id="theme-label">Tối</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav class="flex lg:hidden items-center gap-1 overflow-x-auto pb-2.5 pt-0.5 -mx-1 px-1 no-scrollbar" id="mobile-nav">
+        <button data-nav="home" onclick="switchView('home')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tổng quan</button>
+        <button data-nav="exam" onclick="switchView('exam')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Thi thử</button>
+        <button data-nav="practice" onclick="switchView('practice')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Luyện tập</button>
+        <button data-nav="notebook" onclick="switchView('notebook')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Sổ tay</button>
+        <button data-nav="flashcards" onclick="switchView('flashcards')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Flashcards</button>
+        <button data-nav="cheatsheet" onclick="switchView('cheatsheet')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Cheat Sheet</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN APP ROOT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-20">
+    <div id="app-root"></div>
+  </main>
+
+  <!-- CUSTOM MODAL -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full shadow-2xl p-6">
+      <div class="flex items-start gap-3">
+        <div id="modal-icon" class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <div class="flex-1 min-w-0">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+          <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Hủy</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-bold bg-dut-navy hover:bg-dut-blue text-white shadow-sm">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-dut-navy dark:bg-slate-800 text-white text-sm font-medium shadow-xl border border-dut-gold/60 max-w-xs"></div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p class="font-semibold text-dut-navy dark:text-dut-yellow">Khoa Công nghệ Thông tin • Trường ĐH Bách khoa – Đại học Đà Nẵng (DUT)</p>
+      <p>Dữ liệu: 5 bộ slide gốc DUT + 17 ảnh thật Kiến tập <span class="text-fpt-orange font-semibold">FPT Software Đà Nẵng</span> • Lưu tự động <span class="font-mono-num">dut_nmn_v2_</span></p>
+    </div>
+  </footer>
+
+<script>
+// =====================================================================
+// 1. CONSTANTS, STORAGE KEYS & METADATA
+// =====================================================================
+const LS_PREFIX = 'dut_nmn_v2_';
+const STORAGE_KEYS = {
+  theme: LS_PREFIX + 'theme',
+  history: LS_PREFIX + 'history',
+  stats: LS_PREFIX + 'qstats',       // { [id]: { right, wrong, streak, lastWrong } }
+  bookmarks: LS_PREFIX + 'bookmarks',
+  fcKnown: LS_PREFIX + 'fc_known',
+};
+
+const TOPICS = [
+  { id: 'c1', code: 'C1', name: 'C1. Trường ĐHBK, Khoa CNTT & Jevons', short: 'DUT & Jevons', src: 'Doc 12', isFpt: false, badge: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300', bar: 'bg-dut-blue' },
+  { id: 'c2', code: 'C2', name: 'C2. HTTT, Phần cứng & Chuyển đổi số', short: 'HTTT & CĐS', src: 'Doc 13', isFpt: false, badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300', bar: 'bg-indigo-600' },
+  { id: 'c3', code: 'C3', name: 'C3. CMCN 4.0, IoT 2026, Big Data, AI & ATTT', short: '4.0, IoT & AI', src: 'Doc 14', isFpt: false, badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', bar: 'bg-emerald-600' },
+  { id: 'c4', code: 'C4', name: 'C4. Cơ hội nghề nghiệp IT & Tuyển dụng', short: 'Nghề nghiệp IT', src: 'PDF 4', isFpt: false, badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300', bar: 'bg-purple-600' },
+  { id: 'c5', code: 'C5', name: 'C5. Đạo đức máy tính, ACM & AI', short: 'Đạo đức MT & AI', src: 'PDF 5', isFpt: false, badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300', bar: 'bg-rose-600' },
+  { id: 'c6', code: 'C6', name: 'C6. FPT: Hệ sinh thái, Global, Văn hóa & Ngoại ngữ', short: 'FPT Hệ sinh thái', src: 'Ảnh FPT', isFpt: true, badge: 'bg-orange-100 text-fpt-orange dark:bg-orange-950/60 dark:text-orange-300', bar: 'bg-fpt-orange' },
+  { id: 'c7', code: 'C7', name: 'C7. FPT: AI-First, FLEZiPT, CASAN & Academy', short: 'FPT AI-First', src: 'Ảnh FPT', isFpt: true, badge: 'bg-amber-100 text-orange-700 dark:bg-orange-950/60 dark:text-amber-300', bar: 'bg-orange-500' },
+];
+const TOPIC_MAP = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+
+const DIFF_MAP = {
+  easy: { label: 'Dễ', cls: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' },
+  medium: { label: 'Trung bình', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' },
+  hard: { label: 'Khó', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+  trap: { label: 'Bẫy thi', cls: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300' },
+};
+
+// =====================================================================
+// 2. QUESTION BANK — EXACTLY 135 COMPLETE QUESTIONS
+// Distribution: C1=20, C2=18, C3=20, C4=15, C5=17, C6=22, C7=23 (Total = 135)
+// =====================================================================
+const QUESTIONS = [
+  // ---------- C1: TRƯỜNG ĐHBK, KHOA CNTT & JEVONS (20 câu) ----------
+  { id:'c1_01', cat:'c1', diff:'easy', src:'Doc 12 – Giới thiệu ĐHBK',
+    q:'Trường Đại học Bách khoa – Đại học Đà Nẵng (DUT) thành lập vào ngày nào và năm 2025 đánh dấu mốc bao nhiêu năm?',
+    opts:['11/7/1975 – kỷ niệm 50 năm','11/7/1980 – kỷ niệm 45 năm','20/11/1975 – kỷ niệm 50 năm','15/8/1976 – kỷ niệm 49 năm'],
+    ans:0, exp:'DUT thành lập ngày 11/7/1975, do đó năm 2025 là Lễ kỷ niệm 50 năm thành lập trường (1975–2025).' },
+  { id:'c1_02', cat:'c1', diff:'easy', src:'Doc 12 – Giới thiệu ĐHBK',
+    q:'Triết lý giáo dục chính thức của Trường Đại học Bách khoa – ĐHĐN là gì?',
+    opts:['Tư duy – Sáng tạo – Nhân ái','Kỷ luật – Trí tuệ – Phụng sự','Chất lượng – Chuyên nghiệp – Hội nhập','Đổi mới – Liêm chính – Tự chủ'],
+    ans:0, exp:'Triết lý giáo dục DUT: "Tư duy – Sáng tạo – Nhân ái" (Thinking – Creating – Humanity Cherishing).' },
+  { id:'c1_03', cat:'c1', diff:'medium', src:'Doc 12 – Tầm nhìn & Quy mô DUT',
+    q:'Tầm nhìn đến năm 2035 của DUT và tổng diện tích khuôn viên trường lần lượt là?',
+    opts:['Đại học nghiên cứu • 240.291 m²','Đại học ứng dụng khu vực • 155.000 m²','Học viện kỹ thuật quốc tế • 320.000 m²','Đại học số hoàn toàn • 180.500 m²'],
+    ans:0, exp:'Tầm nhìn 2035 là trở thành trường đại học nghiên cứu. Diện tích khuôn viên là 240.291 m² (Phòng học 16.715 m², Lab 14.252 m², KTX 14.636 m²).' },
+  { id:'c1_04', cat:'c1', diff:'medium', src:'Doc 12 – Quy mô DUT',
+    q:'Số liệu cán bộ và sinh viên của toàn Trường ĐHBK Đà Nẵng trên slide là?',
+    opts:['545 cán bộ (74,4% TS) • 17.439 SV / 70 SV quốc tế','30 cán bộ (14 TS) • 15.000 SV / 200 SV quốc tế','620 cán bộ (50% TS) • 20.000 SV / 120 SV quốc tế','480 cán bộ (65% TS) • 12.500 SV / 50 SV quốc tế'],
+    ans:0, exp:'Toàn trường có 545 cán bộ (tỷ lệ TS 74,4%) và 17.439 SV, trong đó có 70 SV quốc tế. Đừng nhầm với 30 GV & NV của riêng Khoa CNTT.' },
+  { id:'c1_05', cat:'c1', diff:'medium', src:'Doc 12 – Lịch sử Khoa CNTT',
+    q:'Năm 1982 và năm 1984 đánh dấu việc Khoa/Bộ môn Máy tính tiếp nhận hai dòng máy tính lịch sử nào?',
+    opts:['1982: MINSK-22 • 1984: 2 máy Apple IIe','1982: Apple IIe • 1984: MINSK-22','1982: ENIAC • 1984: IBM Blue Gene','1982: UNIVAC • 1984: Apple Macintosh'],
+    ans:0, exp:'Năm 1982 Trường nhận máy tính điện tử MINSK-22. Năm 1984 lập Bộ môn Máy tính (3 CBGD) và nhận 2 máy Apple IIe do Việt kiều Pháp tặng.' },
+  { id:'c1_06', cat:'c1', diff:'hard', src:'Doc 12 – Lịch sử Khoa CNTT',
+    q:'Sự kiện năm 1996 gắn với Quyết định số 4430/GD-ĐT có ý nghĩa gì đối với Khoa CNTT – DUT?',
+    opts:['Thành lập Khoa CNTT – 1 trong 7 khoa trọng điểm Nhà nước','Mở ngành Tiến sĩ Khoa học máy tính đầu tiên','Đổi tên thành Khoa CNTT & Điện tử Viễn thông','Mở chương trình An toàn thông tin trên không gian số'],
+    ans:0, exp:'Năm 1996 Bộ GD&ĐT ban hành QĐ 4430/GD-ĐT thành lập Khoa CNTT (1 trong 7 khoa trọng điểm Nhà nước). 2001: CNTT & ĐTVT; 2005: Khoa CNTT; 2010: Tiến sĩ.' },
+  { id:'c1_07', cat:'c1', diff:'medium', src:'Doc 12 – Các CTĐT Khoa CNTT',
+    q:'Hai chương trình đào tạo mới nhất của Khoa CNTT có mốc mở năm 2026 là gì?',
+    opts:['ATTT trên không gian số & CNTT – Kỹ sư tài năng','Khoa học dữ liệu & TTNT và CTĐT Nhật','Đặc thù Hợp tác Doanh nghiệp & Tiến sĩ KHMT','ATTT và CNTT – Chất lượng cao Việt-Pháp'],
+    ans:0, exp:'Năm 2010: TS; 2016: ATTT; 2020: KHDL & TTNT; 2026: An toàn thông tin trên không gian số & CNTT – Kỹ sư tài năng.' },
+  { id:'c1_08', cat:'c1', diff:'medium', src:'Doc 12 – Cơ sở vật chất',
+    q:'Phòng máy nào của Khoa CNTT chuyên dùng để giảng dạy, ôn luyện đội tuyển ICPC và báo cáo NCS?',
+    opts:['C103','C105','C128','C201'],
+    ans:0, exp:'C103: Giảng dạy, ôn luyện ICPC, báo cáo NCS. C105: Mạng không dây. C128: Phòng chuyên đề 2 (thực hành). C201: Phòng chuyên đề 1.' },
+  { id:'c1_09', cat:'c1', diff:'medium', src:'Doc 12 – Đội ngũ Khoa CNTT',
+    q:'Đội ngũ giảng viên và nhân viên của Khoa CNTT trên slide gồm bao nhiêu người?',
+    opts:['30 người (02 PGS, 14 TS, 02 NCS, 09 ThS)','45 người (04 PGS, 20 TS, 05 NCS, 16 ThS)','25 người (01 PGS, 10 TS, 04 NCS, 10 ThS)','545 người (03 GS, 54 PGS, 206 TS)'],
+    ans:0, exp:'Khoa CNTT có tổng 30 GV & NV (02 PGS/GVCC, 14 TS, 02 NCS, 09 ThS).' },
+  { id:'c1_10', cat:'c1', diff:'easy', src:'Doc 12 – CTĐT tổng hợp',
+    q:'Tổng số tín chỉ của Chương trình đào tạo ngành CNTT (ĐHBK Đà Nẵng) là bao nhiêu?',
+    opts:['155 tín chỉ','150 tín chỉ','145 tín chỉ','160 tín chỉ'],
+    ans:0, exp:'155 TC = Khối I (GDĐC: 22) + II (Toán & KHCB: 30) + III (Bổ trợ: 9) + IV (Chuyên nghiệp: 78) + V (Tốt nghiệp: 16).' },
+  { id:'c1_11', cat:'c1', diff:'trap', src:'Doc 12 – CTĐT IV.3',
+    q:'Trong bảng học phần chuyên ngành chuyên sâu IV.3, môn "Kỹ thuật DevSecOps" thuộc chuyên ngành nào?',
+    opts:['Mạng máy tính và Truyền thông','Công nghệ phần mềm','Hệ thống thông tin','Kỹ thuật máy tính'],
+    ans:0, exp:'Bẫy thi kinh điển! "Kỹ thuật DevOps" thuộc Công nghệ phần mềm, còn "Kỹ thuật DevSecOps" thuộc Mạng máy tính và Truyền thông.' },
+  { id:'c1_12', cat:'c1', diff:'medium', src:'Doc 12 – CTĐT III & IV.1',
+    q:'Học phần Tự chọn 2 (3 TC) ở khối IV.1 gồm 3 ngôn ngữ lập trình nào?',
+    opts:['Lập trình .NET, Java, Python','Lập trình C, C++, Rust','Lập trình JS, PHP, TypeScript','Lập trình LISP, PROLOG, Assembly'],
+    ans:0, exp:'Khối IV.1 (30 TC) có Tự chọn 2 (3 TC): chọn 1 trong 3 môn .NET, Java, hoặc Python.' },
+  { id:'c1_13', cat:'c1', diff:'easy', src:'Doc 12 – Cựu SV DUT',
+    q:'Cựu sinh viên Khoa CNTT ĐHBK – ĐHĐN chiếm tỷ lệ bao nhiêu trong tổng số nhân viên CNTT và nhân viên quản lý tại các doanh nghiệp khảo sát?',
+    opts:['43,77% nhân viên CNTT và 41,51% nhân viên quản lý','41,51% nhân viên CNTT và 43,77% nhân viên quản lý','50,00% nhân viên CNTT và 35,00% nhân viên quản lý','32,00% nhân viên CNTT và 28,50% nhân viên quản lý'],
+    ans:0, exp:'43,77% tổng số nhân viên CNTT và 41,51% tổng số nhân viên quản lý tại các doanh nghiệp khảo sát.' },
+  { id:'c1_14', cat:'c1', diff:'easy', src:'Doc 12 – Học bổng & Backward mapping',
+    q:'Trong chiến lược "5 ngón tay" săn học bổng, kỹ thuật "Backward mapping" có nghĩa là gì?',
+    opts:['Xác định mục tiêu trước rồi suy ngược lại cần chuẩn bị gì','Nộp thật nhiều hồ sơ rồi chọn học bổng sau','Chỉ ôn lại các đề thi từ năm gần nhất trở về trước','Nhờ mentor tự viết kế hoạch thay cho mình'],
+    ans:0, exp:'Backward mapping: xác định mục tiêu trước, sau đó suy ngược lại từng bước cần chuẩn bị (kiến thức, kỹ năng, chứng chỉ, mentor).' },
+  { id:'c1_15', cat:'c1', diff:'easy', src:'Doc 12 – Nghịch lý Jevons',
+    q:'Ai là người phát hiện Nghịch lý Jevons vào năm 1865?',
+    opts:['William Stanley Jevons','James Bessen','Andrej Karpathy','Melvin Kranzberg'],
+    ans:0, exp:'Năm 1865, William Stanley Jevons nhận thấy máy hơi nước càng hiệu quả (tốn ít than hơn mỗi đơn vị) thì tổng lượng than tiêu thụ của nước Anh càng tăng.' },
+  { id:'c1_16', cat:'c1', diff:'medium', src:'Doc 12 – Nghịch lý Jevons (ATM)',
+    q:'Nghiên cứu của James Bessen (IMF, 2015) về 400.000 máy ATM tại Mỹ (1970–2010) cho thấy điều gì?',
+    opts:['GDV mỗi chi nhánh giảm (20→13), nhưng chi nhánh +43% nên tổng GDV tăng ~300k lên ~600k','Tổng số giao dịch viên ngân hàng giảm một nửa do máy ATM thay thế','Số chi nhánh ngân hàng giảm 43% do giao dịch trực tuyến','Tổng số GDV không thay đổi suốt 40 năm'],
+    ans:0, exp:'Ví dụ điển hình cho Nghịch lý Jevons: giảm chi phí mỗi chi nhánh khiến ngân hàng mở rộng mạng lưới (+43% chi nhánh), làm tổng nhu cầu lao động tăng gấp đôi.' },
+  { id:'c1_17', cat:'c1', diff:'trap', src:'Doc 12 – GitHub Octoverse 2025',
+    q:'Theo GitHub Octoverse 2025 trên slide, con số nào sau đây KHÔNG chính xác?',
+    opts:['Số pull request merge mỗi tháng giảm 23%','Hơn 36 triệu lập trình viên mới (~1 người/giây)','121 triệu repository mới được tạo','Gần 1 tỷ commit (+25%)'],
+    ans:0, exp:'Bẫy từ khóa! Số pull request merge mỗi tháng là 43,2 triệu và TĂNG +23%, không phải giảm.' },
+  { id:'c1_18', cat:'c1', diff:'medium', src:'Doc 12 – BLS & IT Việt Nam',
+    q:'Dự báo tăng trưởng việc làm kỹ sư phần mềm Mỹ (BLS 2024–2034) và tình trạng nhân lực IT Việt Nam (2025) lần lượt là?',
+    opts:['BLS +15% • VN cần >700k nhưng mới có ~530k (thiếu ~200k)','BLS +43% • VN đang dư thừa 200k kỹ sư','BLS +5% • VN cần 300k nhưng đã có 530k','BLS +25% • Nhân lực AI VN đã đáp ứng 90% nhu cầu'],
+    ans:0, exp:'BLS dự báo tăng +15% (~129.200 vị trí/năm). Việt Nam cần >700.000 kỹ sư nhưng mới có ~530.000 (thiếu gần 200.000); nhân lực AI mới đáp ứng ~1/10 nhu cầu.' },
+  { id:'c1_19', cat:'c1', diff:'easy', src:'Doc 12 – Thông tin liên hệ',
+    q:'Địa chỉ và email liên hệ chính thức của Khoa CNTT – DUT là?',
+    opts:['54 Nguyễn Lương Bằng, Liên Chiểu, Đà Nẵng • cntt@dut.udn.vn','41 Lê Duẩn, Hải Châu, Đà Nẵng • it@dut.udn.vn','54 Nguyễn Lương Bằng, Hải Châu, Đà Nẵng • daotao@dut.udn.vn','99 Tô Hiệu, Liên Chiểu, Đà Nẵng • cntt@udn.vn'],
+    ans:0, exp:'54 Nguyễn Lương Bằng, Liên Chiểu, Đà Nẵng; (+84 236) 373 6949; cntt@dut.udn.vn.' },
+  { id:'c1_20', cat:'c1', diff:'hard', src:'Doc 12 – CTĐT Khối V & III',
+    q:'Khối V Tốt nghiệp (16 TC) và Khối III Kiến thức bổ trợ (9 TC) được chia thành bắt buộc / tự chọn như thế nào?',
+    opts:['Khối V: Thực tập TN (6) + ĐATN (10) • Khối III: 7 BB + 2 TC','Khối V: Thực tập NN (2) + ĐATN (14) • Khối III: 9 BB + 0 TC','Khối V: Thực tập TN (10) + ĐATN (6) • Khối III: 5 BB + 4 TC','Khối V: 2 chuyên đề (8) + ĐATN (8) • Khối III: 6 BB + 3 TC'],
+    ans:0, exp:'Khối V = 6 TC Thực tập tốt nghiệp + 10 TC Đồ án tốt nghiệp. Khối III = 7 TC bắt buộc + 2 TC tự chọn (Quản lý dự án CNTT / Kinh tế & QLDN / Quản trị học).' },
+
+  // ---------- C2: HTTT, PHẦN CỨNG & CHUYỂN ĐỔI SỐ (18 câu) ----------
+  { id:'c2_01', cat:'c2', diff:'easy', src:'Doc 13 – Chuỗi D-I-K',
+    q:'Thứ tự đúng của chuỗi giá trị dữ liệu phục vụ ra quyết định là?',
+    opts:['Data → Information → Knowledge','Information → Data → Knowledge','Knowledge → Information → Data','Data → Knowledge → Information'],
+    ans:0, exp:'Dữ liệu thô (Data) được xử lý có ngữ cảnh thành Thông tin (Information), kết hợp trải nghiệm/quy tắc logic tạo Tri thức (Knowledge).' },
+  { id:'c2_02', cat:'c2', diff:'easy', src:'Doc 13 – Mã hóa dữ liệu',
+    q:'Mọi dữ liệu, thông tin và tri thức khi đưa vào máy tính phải được mã hóa dưới dạng nào?',
+    opts:['Số nhị phân (bit) và lưu dưới dạng tệp (file)','Chữ cái ASCII không dấu','Sóng điện từ tương tự (analog)','Ký tự thập lục phân'],
+    ans:0, exp:'Máy tính chỉ xử lý dữ liệu dưới dạng số nhị phân (bit) và lưu trữ trong các thiết bị nhớ dưới dạng file.' },
+  { id:'c2_03', cat:'c2', diff:'easy', src:'Doc 13 – Hệ thống thông tin',
+    q:'Thành phần nào trong 6 thành phần của Hệ thống thông tin được khẳng định là QUAN TRỌNG NHẤT?',
+    opts:['Con người (People: End Users & Administrators)','Phần cứng (Hardware)','Phần mềm hệ thống (System Software)','Kết nối mạng (Connectivity)'],
+    ans:0, exp:'6 thành phần HTTT: Con người (quan trọng nhất), Qui trình, Phần mềm, Phần cứng, Dữ liệu, Kết nối mạng.' },
+  { id:'c2_04', cat:'c2', diff:'medium', src:'Doc 13 – Phần mềm hệ thống',
+    q:'Phần mềm nào sau đây KHÔNG phải là Phần mềm hệ thống (System Software)?',
+    opts:['Microsoft Word / Google Chrome','Hệ điều hành (OS)','Phần mềm tiện ích (Utilities)','Trình điều khiển thiết bị (Device Drivers) & Compilers'],
+    ans:0, exp:'4 nhóm System Software gồm: OS, Utilities, Device Drivers, Compilers. Word hay Chrome là Application Software.' },
+  { id:'c2_05', cat:'c2', diff:'easy', src:'Doc 13 – Phần cứng cá nhân',
+    q:'4 nhóm phần cứng chính của máy tính cá nhân là?',
+    opts:['System Unit, I/O Devices, Storage Devices, Communication Devices','CPU, OS, Compiler, Database','Mainframe, Server, PC, Embedded','LAN, WAN, Wi-Fi, Bluetooth'],
+    ans:0, exp:'Đơn vị hệ thống, thiết bị vào/ra, thiết bị lưu trữ và thiết bị truyền thông.' },
+  { id:'c2_06', cat:'c2', diff:'medium', src:'Doc 13 – Phân loại máy tính',
+    q:'IBM Blue Gene, Titan (USA) và K-Computer (Japan) thuộc loại máy tính nào?',
+    opts:['Siêu máy tính (Supercomputers)','Máy tính tầm trung / Máy chủ (Servers)','Máy tính nhúng (Embedded Computers)','Máy tính cá nhân (PC)'],
+    ans:0, exp:'Supercomputers có hiệu năng cực cao, giá hàng triệu đến hàng trăm triệu USD.' },
+  { id:'c2_07', cat:'c2', diff:'medium', src:'Doc 13 – Máy chủ & Máy tính nhúng',
+    q:'Máy chủ (Servers) hoạt động theo mô hình nào và máy ATM, camera, hệ thống ô tô dùng loại máy tính nào?',
+    opts:['Client/Server • Máy tính nhúng (Embedded Computers)','Peer-to-Peer • Siêu máy tính','Blockchain • Mainframe','Độc lập • Máy tính cá nhân'],
+    ans:0, exp:'Server dùng mô hình Client/Server. ATM, ô tô, camera thông minh chứa máy tính nhúng (tiền thân là máy Microbox giữa/cuối thập niên 90).' },
+  { id:'c2_08', cat:'c2', diff:'medium', src:'Doc 13 – 4 thế hệ máy tính',
+    q:'Cặp ghép thế hệ máy tính (Gen 1–4) và công nghệ phần cứng tương ứng nào là CHÍNH XÁC?',
+    opts:['Gen 1: Chân không • Gen 2: Transistor • Gen 3: IC • Gen 4: VLSI/ULSI','Gen 1: Transistor • Gen 2: Chân không • Gen 3: VLSI • Gen 4: IC','Gen 1: IC • Gen 2: Chân không • Gen 3: Transistor • Gen 4: Cloud','Gen 1: Chân không • Gen 2: IC • Gen 3: Transistor • Gen 4: Quantum'],
+    ans:0, exp:'Gen 1 (1940–56): Vacuum Tubes; Gen 2 (1956–63): Transistors; Gen 3 (1964–71): IC Silicon; Gen 4 (1971–nay): Microprocessors (VLSI, ULSI).' },
+  { id:'c2_09', cat:'c2', diff:'hard', src:'Doc 13 – ENIAC vs Smartphone',
+    q:'Thông số lịch sử đúng của cỗ máy ENIAC (1945) so với Smartphone hiện đại là?',
+    opts:['167 m², 30 tấn, 18.000 bóng đèn, 150 kW, ~5.000 phép cộng/giây','16,7 m², 3 tấn, 1.800 bóng đèn, 15 kW, ~50.000 phép cộng/giây','167 m², 18 tấn, 30.000 transistor, 150 kW, ~5 triệu phép cộng/s','30 m², 167 tấn, 18.000 bóng đèn, 10 kW, ~10 TOPS'],
+    ans:0, exp:'ENIAC: 167 m², 30 tấn, 18.000 bóng chân không, 150 kW, ~5.000 phép cộng/giây. Smartphone: ~180g, vài Watt, >10 TOPS cho AI.' },
+  { id:'c2_10', cat:'c2', diff:'easy', src:'Doc 13 – Internet & Web',
+    q:'Mốc năm ra đời của mạng quân sự ARPANET và World Wide Web (WWW) trên slide là?',
+    opts:['ARPANET: 1969 • WWW: 1991','ARPANET: 1956 • WWW: 1984','ARPANET: 1975 • WWW: 1996','ARPANET: 1982 • WWW: 2001'],
+    ans:0, exp:'ARPANET (1969) là tiền thân của Internet. WWW (1991) cung cấp giao diện đa phương tiện trên nền Internet.' },
+  { id:'c2_11', cat:'c2', diff:'trap', src:'Doc 13 – Chuyển đổi số',
+    q:'Việc "scan hóa đơn giấy thành file PDF để lưu trữ" là cấp độ nào?',
+    opts:['Số hóa thông tin (Digitization)','Số hóa quy trình (Digitalization)','Chuyển đổi số (Digital Transformation)','Tự động hóa thông minh'],
+    ans:0, exp:'Bẫy dễ nhầm! Chuyển định dạng vật lý → số (giấy → PDF/Excel) là Digitization. Tự động quy trình (E-invoice, vân tay) là Digitalization. Đổi mô hình là DX.' },
+  { id:'c2_12', cat:'c2', diff:'medium', src:'Doc 13 – Chuyển đổi số (Taxi)',
+    q:'Trong ví dụ Taxi, bước "đặt xe qua app và tự động thanh toán" tương ứng với mức độ nào?',
+    opts:['Chuyển đổi số (Digital Transformation)','Số hóa thông tin (Digitization)','Số hóa quy trình (Digitalization)','Vật lý (Physical)'],
+    ans:0, exp:'Vẫy & tiền mặt (Physical) → Vẫy & thẻ taxi (Digitization) → Vẫy & thẻ tín dụng (Digitalization) → Đặt app & tự động thanh toán (DX).' },
+  { id:'c2_13', cat:'c2', diff:'medium', src:'Doc 13 – Chuyển đổi số (Timesheet)',
+    q:'Dùng máy chấm công vân tay kết hợp phần mềm tính lương thuộc mức độ nào?',
+    opts:['Số hóa quy trình (Digitalization)','Số hóa thông tin (Digitization)','Chuyển đổi số (Digital Transformation)','Mã hóa nhị phân'],
+    ans:0, exp:'Excel = Digitization; Máy vân tay + PM tính lương = Digitalization; App check-in & trả lương tự động = DX.' },
+  { id:'c2_14', cat:'c2', diff:'easy', src:'Doc 13 – LMS vs MOOCs',
+    q:'Nhóm nào là LMS (Hệ thống quản lý học tập) và nhóm nào là MOOCs?',
+    opts:['LMS: Moodle, Canvas, Blackboard • MOOCs: Coursera, edX','LMS: Coursera, edX • MOOCs: Moodle, Canvas','LMS: Jira, Trello • MOOCs: GitHub, GitLab','LMS: Slack, Zoom • MOOCs: Teams, Zalo'],
+    ans:0, exp:'LMS dùng quản lý lớp học/học liệu trong trường. MOOCs là khóa học trực tuyến mở đại chúng.' },
+  { id:'c2_15', cat:'c2', diff:'easy', src:'Doc 13 – Digital Collaboration',
+    q:'Bộ công cụ Jira, Trello, Asana dùng cho mục đích nào trong nhóm làm việc số?',
+    opts:['Quản lý tiến độ dự án','Giao tiếp đồng bộ & bất đồng bộ','Quản lý phiên bản mã nguồn','Mã hóa đầu cuối tin nhắn'],
+    ans:0, exp:'Dự án: Jira/Trello/Asana. Giao tiếp: Slack/Teams/Zoom. Phiên bản mã: GitHub/GitLab.' },
+  { id:'c2_16', cat:'c2', diff:'easy', src:'Doc 13 – FinTech & E2EE',
+    q:'VietQR và Mobile Money thuộc lĩnh vực nào và E2EE trong Zalo/Telegram nghĩa là gì?',
+    opts:['FinTech • Mã hóa đầu cuối (End-to-End Encryption)','IoT • Giao thức định tuyến biên','Blockchain • Chứng thực đám mây','LMS • Kiểm thử tự động'],
+    ans:0, exp:'FinTech = Công nghệ tài chính. E2EE đảm bảo chỉ người gửi và người nhận đọc được nội dung tin nhắn.' },
+  { id:'c2_17', cat:'c2', diff:'medium', src:'Doc 13 – Thách thức kỷ nguyên số',
+    q:'Khái niệm "Digital Divide" (Khoảng cách số) phản ánh điều gì?',
+    opts:['Sự bất bình đẳng về cơ hội tiếp cận công nghệ số giữa các vùng miền/nhóm người','Độ trễ truyền dữ liệu giữa hai châu lục','Chênh lệch xung nhịp giữa máy tính cá nhân và máy chủ','Số lượng bit bị mất khi nén video'],
+    ans:0, exp:'Digital Divide chỉ sự chênh lệch cơ hội tiếp cận, sử dụng công nghệ số giữa thành thị và nông thôn/vùng khó khăn.' },
+  { id:'c2_18', cat:'c2', diff:'medium', src:'Doc 13 – Đạo đức nghề nghiệp',
+    q:'Ai là tác giả câu nói nổi tiếng "Công nghệ không tốt, cũng không xấu; nó cũng chẳng hề trung lập" (1986)?',
+    opts:['Melvin Kranzberg','Luciano Floridi','Norbert Wiener','William Stanley Jevons'],
+    ans:0, exp:'Sử gia công nghệ Melvin Kranzberg (1986) nhấn mạnh vai trò định hướng và trách nhiệm đạo đức của con người làm kỹ thuật.' },
+
+  // ---------- C3: CMCN 4.0, IOT 2026, BIG DATA, AI & ATTT (20 câu) ----------
+  { id:'c3_01', cat:'c3', diff:'easy', src:'Doc 14 – CMCN 4.0',
+    q:'Đặc trưng cốt lõi của Cách mạng Công nghiệp 4.0 là?',
+    opts:['Sản xuất thông minh với Hệ thống thực-ảo (Cyber-Physical Systems – CPS)','Động cơ hơi nước (cuối TK18)','Năng lượng điện sản xuất hàng loạt (cuối TK19)','Máy tính & tự động hóa (cuối TK20)'],
+    ans:0, exp:'1.0 hơi nước → 2.0 điện → 3.0 máy tính/tự động → 4.0 CPS.' },
+  { id:'c3_02', cat:'c3', diff:'easy', src:'Doc 14 – 7 công nghệ lõi 4.0',
+    q:'4 thành phần cơ bản của một hệ thống IoT trên slide là gì?',
+    opts:['Things, Connectivity, Data, Analytics','CPU, RAM, ROM, Bus','Data, Information, Knowledge, Wisdom','Confidentiality, Integrity, Availability, Authenticity'],
+    ans:0, exp:'Things (thiết bị có IP) → Connectivity → Data → Analytics.' },
+  { id:'c3_03', cat:'c3', diff:'medium', src:'Doc 14 – IoT Trends 2026',
+    q:'Bản chất tiến hóa của IoT 2026 so với 2010 và 2016 là gì?',
+    opts:['Autonomous & Cognitive (AIoT)','Connected Devices (chỉ gắn mạng)','Sensing Devices (chỉ đo đạc)','Static Devices (không tương tác)'],
+    ans:0, exp:'2010: Connected → 2016: Sensing → 2026: Autonomous & Cognitive (AIoT).' },
+  { id:'c3_04', cat:'c3', diff:'hard', src:'Doc 14 – IoT Trends 2026',
+    q:'Cặp chuẩn kết nối mở toàn cầu đa nền tảng đặc trưng của IoT 2026 là?',
+    opts:['Matter & Thread','Zigbee & Z-Wave','Silos đóng kín theo hãng','Wi-Fi chuẩn g/n & cáp Ethernet'],
+    ans:0, exp:'2010: Silos đóng kín → 2016: Hub Zigbee/Z-Wave → 2026: Matter & Thread.' },
+  { id:'c3_05', cat:'c3', diff:'hard', src:'Doc 14 – IoT Trends 2026',
+    q:'Trong IoT 2026, dữ liệu được xử lý chủ yếu ở đâu để giảm độ trễ?',
+    opts:['Edge AI & TinyML ngay trên vi mạch tại biên','Đẩy toàn bộ dữ liệu thô lên Cloud','Gửi về PC cục bộ xử lý theo lô','Lưu trữ thủ công trên đĩa quang'],
+    ans:0, exp:'Vị trí xử lý: 2010 (cục bộ/PC) → 2016 (Cloud) → 2026 (Edge AI & TinyML tại biên).' },
+  { id:'c3_06', cat:'c3', diff:'medium', src:'Doc 14 – IoT Trends 2026',
+    q:'Hạ tầng mạng tiêu biểu của IoT 2026 gồm những công nghệ nào?',
+    opts:['5G RedCap, 5G-Advanced, Wi-Fi 6E/7, vệ tinh quỹ đạo thấp (NTN)','3G, Wi-Fi g/n, Ethernet','4G/LTE, Wi-Fi 5, Bluetooth BLE','2G GSM và cáp đồng trục'],
+    ans:0, exp:'IoT 2026 kết hợp 5G RedCap/Adv, Wi-Fi 6E/7 và mạng vệ tinh phi mặt đất NTN.' },
+  { id:'c3_07', cat:'c3', diff:'easy', src:'Doc 14 – IoT Trends 2026',
+    q:'Hình thức tương tác người dùng đặc trưng của IoT 2026 là?',
+    opts:['AI Agent đa phương thức (giọng nói, cử chỉ, tự kích hoạt ngữ cảnh)','Chỉ bấm nút vật lý, hẹn giờ','Chỉ điều khiển qua app cảm ứng smartphone','Gõ dòng lệnh trên terminal'],
+    ans:0, exp:'2010: nút vật lý → 2016: app smartphone → 2026: AI Agent đa phương thức.' },
+  { id:'c3_08', cat:'c3', diff:'easy', src:'Doc 14 – Big Data 3Vs',
+    q:'Ba đặc điểm cốt lõi (3Vs) của Dữ liệu lớn (Big Data) trên slide là gì?',
+    opts:['Volume, Velocity, Variety','Volume, Value, Veracity','Virtual, Velocity, Visual','Verification, Validity, Variety'],
+    ans:0, exp:'Slide Doc 14 giảng chính xác 3Vs: Volume (Khối lượng), Velocity (Tốc độ), Variety (Đa dạng).' },
+  { id:'c3_09', cat:'c3', diff:'medium', src:'Doc 14 – 1 Zettabyte',
+    q:'1 Zettabyte (ZB) bằng bao nhiêu byte?',
+    opts:['10²¹ byte (1000⁷ byte)','10¹⁸ byte (1000⁶ byte)','10¹⁵ byte (1000⁵ byte)','10²⁴ byte (1000⁸ byte)'],
+    ans:0, exp:'1 EB = 10¹⁸ byte; 1 ZB = 10²¹ byte. IDC (2014): 2020 thế giới có 44 ZB (~6,6 lần khoảng cách Trái Đất–Mặt Trăng nếu xếp chồng iPad).' },
+  { id:'c3_10', cat:'c3', diff:'hard', src:'Doc 14 – Every 60 seconds',
+    q:'Theo thống kê "Every 60 seconds" (2013) trên slide, mỗi phút có bao nhiêu dữ liệu được tạo ra và bao nhiêu lượt tìm kiếm Google?',
+    opts:['1.820 TB dữ liệu • 698.445 lượt tìm kiếm Google','182 TB dữ liệu • 69.845 lượt tìm kiếm Google','18.200 TB dữ liệu • 6,9 triệu lượt tìm kiếm','180 GB dữ liệu • 100.000 lượt tìm kiếm'],
+    ans:0, exp:'Mỗi 60s: 1.820 TB, 168M+ emails, 11M tin nhắn, 698.445 Google searches, 98.000+ tweets, 695.000 status.' },
+  { id:'c3_11', cat:'c3', diff:'medium', src:'Doc 14 – Science Paradigms',
+    q:'Thứ tự đúng của 4 mô thức khoa học (Science Paradigms) trên slide là?',
+    opts:['Thực nghiệm → Lý thuyết → Tính toán mô phỏng → Khám phá dữ liệu (eScience)','Lý thuyết → Thực nghiệm → eScience → Tính toán','Tính toán → Lý thuyết → Thực nghiệm → eScience','eScience → Thực nghiệm → Lý thuyết → Tính toán'],
+    ans:0, exp:'Empirical → Theoretical → Computational → Data exploration (eScience).' },
+  { id:'c3_12', cat:'c3', diff:'easy', src:'Doc 14 – Lịch sử AI',
+    q:'Hội nghị nào năm 1956 được xem là sự ra đời chính thức của ngành AI ("The birth of AI")?',
+    opts:['Dartmouth conference','Hội nghị Turing','Đại hội RoboCup','Hội nghị FGCS'],
+    ans:0, exp:'1956: Dartmouth conference. 1958: LISP. 1968: SHRDLU. 1970: Hệ chuyên gia. 1972: PROLOG. 1997: RoboCup.' },
+  { id:'c3_13', cat:'c3', diff:'hard', src:'Doc 14 – Lịch sử AI',
+    q:'Mốc thời gian đúng cho ngôn ngữ LISP, PROLOG và đề án FGCS Project là?',
+    opts:['LISP: 1958 • PROLOG: 1972 • FGCS: 1982–1992','LISP: 1972 • PROLOG: 1958 • FGCS: 1990–2000','LISP: 1956 • PROLOG: 1970 • FGCS: 1975–1985','LISP: 1968 • PROLOG: 1986 • FGCS: 1997–2005'],
+    ans:0, exp:'LISP (1958), PROLOG (1972), FGCS Project – đề án máy tính thế hệ thứ 5 (1982–1992).' },
+  { id:'c3_14', cat:'c3', diff:'medium', src:'Doc 14 – Robotics & AI',
+    q:'Trong lĩnh vực Robotics, Trí tuệ nhân tạo tập trung vào khía cạnh nào và BỎ QUA khía cạnh nào?',
+    opts:['Lập kế hoạch, điều khiển, kiểm soát • bỏ qua cơ khí','Chế tạo khung thép và động cơ • bỏ qua điều khiển','Thiết kế pin và mạch điện • bỏ qua phần mềm','Thiết kế ngoại hình • bỏ qua cảm biến'],
+    ans:0, exp:'Robotics = Cơ khí + TTNT. TTNT quan tâm lập kế hoạch, điều khiển, kiểm soát và bỏ qua phần cơ khí.' },
+  { id:'c3_15', cat:'c3', diff:'medium', src:'Doc 14 – Thành tựu AI',
+    q:'Tập đoàn nào chế tạo robot lễ tân Pepper và tổng vốn đầu tư VC vào AI năm 2017 đạt bao nhiêu?',
+    opts:['SoftBank • 8,5 tỷ USD (gấp 3,5 lần năm 2010)','Google • 3,5 tỷ USD','Microsoft • 15 tỷ USD','IBM • 1 tỷ USD'],
+    ans:0, exp:'SoftBank chế tạo robot Pepper. Quỹ đầu tư mạo hiểm (VC) AI năm 2017 đạt 8,5 tỷ USD (gấp 3,5 lần 2010).' },
+  { id:'c3_16', cat:'c3', diff:'easy', src:'Doc 14 – Tam giác CIA',
+    q:'Tình huống: Website đăng ký tín chỉ bị tấn công DDoS khiến sinh viên không truy cập được. Vi phạm trụ cột nào của Tam giác CIA?',
+    opts:['Tính sẵn sàng (Availability)','Tính bí mật (Confidentiality)','Tính toàn vẹn (Integrity)','Tính không chối bỏ'],
+    ans:0, exp:'DDoS làm gián đoạn truy cập dịch vụ → vi phạm Availability (Sẵn sàng).' },
+  { id:'c3_17', cat:'c3', diff:'trap', src:'Doc 14 – Tam giác CIA',
+    q:'Thuộc tính nào trong Tam giác CIA được slide mô tả là "ít phổ biến hơn nhưng nghiêm trọng hơn, có thể không bị phát hiện trong thời gian dài"?',
+    opts:['Tính toàn vẹn (Integrity)','Tính bí mật (Confidentiality)','Tính sẵn sàng (Availability)','Tính xác thực'],
+    ans:0, exp:'Bẫy dễ sai! Dữ liệu bị sửa đổi âm thầm (Integrity) khó phát hiện hơn rò rỉ hay mất kết nối.' },
+  { id:'c3_18', cat:'c3', diff:'medium', src:'Doc 14 – ATTT tương lai',
+    q:'Vai trò của "Cognitive Security" trong kỷ nguyên IoT & Big Data là?',
+    opts:['Xử lý thông tin an ninh hiệu quả và dự báo nguy cơ tấn công, tội phạm mạng','Thay thế hoàn toàn cáp quang bằng sóng vệ tinh','Loại bỏ nhu cầu cập nhật bản vá phần mềm','Tự động tắt mạng Internet toàn cầu'],
+    ans:0, exp:'Cognitive Security dùng phân tích thông minh để dự báo sớm nguy cơ tấn công và tội phạm mạng.' },
+  { id:'c3_19', cat:'c3', diff:'medium', src:'Doc 14 – IoT Botnet',
+    q:'Tin tặc thường lợi dụng hàng loạt thiết bị IoT bị chiếm quyền (camera, router...) để làm gì?',
+    opts:['Tạo mạng Botnet thực hiện tấn công DDoS','Tăng tốc độ đào tạo mô hình ngôn ngữ','Tự động sao lưu dữ liệu miễn phí','Nâng cấp băng thông mạng LAN'],
+    ans:0, exp:'Các thiết bị IoT bảo mật yếu dễ bị gom thành mạng Botnet để phát động tấn công DDoS.' },
+  { id:'c3_20', cat:'c3', diff:'hard', src:'Doc 14 – 10 xu hướng ATTT',
+    q:'Khái niệm "Sniffers" trong 10 xu hướng ATTT tương lai là gì?',
+    opts:['Tự động nhận biết, theo dõi, tìm kiếm và xác định thông tin quan trọng cá nhân','Thẻ nhận dạng quốc gia chứa hồ sơ cấu trúc gen','Virus tự đột biến phá hoại nhà máy','Thiết bị phát Wi-Fi chuẩn 7'],
+    ans:0, exp:'Sniffers tự động đánh hơi, lần dấu thông tin cá nhân quan trọng. Xác thực tương lai gồm quét mặt, mắt, vân tay và quét hệ gen.' },
+
+  // ---------- C4: CƠ HỘI NGHỀ NGHIỆP IT & TUYỂN DỤNG (15 câu) ----------
+  { id:'c4_01', cat:'c4', diff:'easy', src:'PDF 4 – Kỹ sư phần mềm (SE)',
+    q:'Software Engineer (SE) thường thiết kế và lập trình loại phần mềm nào?',
+    opts:['Phần mềm hệ thống (HĐH, HQT CSDL, hệ thống nhúng), hiểu cả SW & HW','Chỉ thiết kế poster quảng cáo và banner','Chỉ bán hàng phần cứng doanh nghiệp','Chỉ quản lý ngân sách dự án'],
+    ans:0, exp:'SE đòi hỏi hiểu cả phần mềm và chức năng phần cứng để xây dựng phần mềm hệ thống.' },
+  { id:'c4_02', cat:'c4', diff:'medium', src:'PDF 4 – SA',
+    q:'Vị trí System Analyst (SA) trên slide yêu cầu tối thiểu bao nhiêu năm kinh nghiệm?',
+    opts:['Ít nhất 1 năm kinh nghiệm','Ít nhất 5 năm kinh nghiệm','Ít nhất 3 năm kinh nghiệm','Không yêu cầu kinh nghiệm'],
+    ans:0, exp:'SA cần hiểu cả kỹ thuật lẫn thương mại và có ít nhất 1 năm kinh nghiệm.' },
+  { id:'c4_03', cat:'c4', diff:'trap', src:'PDF 4 – BA & Tech Sales',
+    q:'Hai vị trí IT nào trên PDF 4 ghi rõ "KHÔNG nhất thiết phải có bằng cấp về kỹ thuật"?',
+    opts:['Business Analyst (BA) và Tech Sales / Presales','Software Engineer và Network Engineer','System Analyst và Web Developer','Project Manager và Software Tester'],
+    ans:0, exp:'Bẫy thi! BA và Tech Sales không bắt buộc bằng kỹ thuật (còn Tester thì "không nhất thiết lập trình giỏi").' },
+  { id:'c4_04', cat:'c4', diff:'easy', src:'PDF 4 – BA',
+    q:'Vai trò chính của Business Analyst (BA) là?',
+    opts:['Trung gian giao tiếp giữa đội công nghệ, quản lý kinh doanh và người dùng cuối','Cấu hình thiết bị định tuyến mạng WAN','Chỉnh sửa màu sắc video truyền thông','Sửa lỗi phần cứng máy in'],
+    ans:0, exp:'BA giúp kết nối bài toán nghiệp vụ kinh doanh với giải pháp kỹ thuật.' },
+  { id:'c4_05', cat:'c4', diff:'medium', src:'PDF 4 – Network Engineer',
+    q:'Vị trí nào chịu trách nhiệm mạng LAN/WAN, chiến lược an ninh, lưu trữ và "khôi phục thảm họa"?',
+    opts:['Network Engineer (Kỹ sư mạng)','Tech Support','Web Developer','Tech Sales'],
+    ans:0, exp:'Network Engineer đảm bảo hạ tầng mạng thông suốt, an toàn và có phương án disaster recovery.' },
+  { id:'c4_06', cat:'c4', diff:'easy', src:'PDF 4 – Tech Support',
+    q:'Phẩm chất mềm nào được nhấn mạnh nhất cho nhân viên Tech Support?',
+    opts:['Kiên nhẫn, lắng nghe và kỹ năng ngoại giao','Giỏi lập trình C++ nhúng','Thiết kế đồ họa 3D','Quản lý tài chính doanh nghiệp'],
+    ans:0, exp:'Tech Support thường xuyên trực tiếp giải quyết sự cố cho người dùng.' },
+  { id:'c4_07', cat:'c4', diff:'easy', src:'PDF 4 – Project Manager',
+    q:'Project Manager (PM) tổ chức 3 yếu tố cốt lõi nào để dự án IT thành công?',
+    opts:['Nhân lực, thời gian và các nguồn lực khác','RAM, ROM và ổ cứng','Giao diện, logo và màu sắc','Khách hàng, cổ đông và báo chí'],
+    ans:0, exp:'PM giữ vai trò lãnh đạo dự án, giữ bình tĩnh dưới áp lực để đảm bảo tiến độ và chất lượng.' },
+  { id:'c4_08', cat:'c4', diff:'medium', src:'PDF 4 – Web Developer',
+    q:'Web Developer cần hiểu biết cơ bản về 3 thành phần nào?',
+    opts:['Client (frontend), Server (backend) và Database','Linux, Windows và macOS','Word, Excel và PowerPoint','BIOS, CPU và GPU'],
+    ans:0, exp:'Client – Server – Database là bộ 3 kiến thức nền tảng của phát triển Web.' },
+  { id:'c4_09', cat:'c4', diff:'medium', src:'PDF 4 – Software Tester',
+    q:'Nhận định nào đúng về Software Tester / QA / QC trên slide PDF 4?',
+    opts:['Không nhất thiết lập trình giỏi, nhưng cần hiểu biết tốt về mã nguồn','Không cần biết cách phần mềm hoạt động','Chỉ làm việc sau khi khách hàng kiện tụng','Không bao giờ trao đổi với PM'],
+    ans:0, exp:'Tester viết kịch bản kiểm thử, phân tích kết quả và báo cáo tới PM.' },
+  { id:'c4_10', cat:'c4', diff:'easy', src:'PDF 4 – Mức lương VN',
+    q:'Mức lương CNTT trung bình tại Việt Nam trên slide PDF 4 cho mới ra trường và Senior lần lượt là?',
+    opts:['12–25 triệu/tháng • 40–70 triệu/tháng trở lên','5–8 triệu/tháng • 15–25 triệu/tháng','30–40 triệu/tháng • 100–150 triệu/tháng','8–10 triệu/tháng • 25–35 triệu/tháng'],
+    ans:0, exp:'Mới ra trường: 12–25 triệu/tháng. Senior/Chuyên gia: 40–70 triệu/tháng hoặc cao hơn.' },
+  { id:'c4_11', cat:'c4', diff:'medium', src:'PDF 4 – 5 giai đoạn sự nghiệp',
+    q:'Ở giai đoạn 4 (Management / Expert), hai hướng phát triển chính là?',
+    opts:['Quản lý (PM, CTO) vs Chuyên gia (Data Scientist, AI/Security/Cloud)','Sửa phần cứng vs Bán máy tính','Thực tập sinh vs Fresher','Kế toán vs Hành chính'],
+    ans:0, exp:'5 giai đoạn: Junior → Mid → Senior/Lead → Management/Expert → Startup/Global.' },
+  { id:'c4_12', cat:'c4', diff:'medium', src:'PDF 4 – Tuyển dụng LGEDV',
+    q:'LG Electronics R&D Vietnam (LGEDV Đà Nẵng) tuyển mạnh lĩnh vực nào với mức thu nhập tới $2.500?',
+    opts:['Automotive Software (C++/Embedded)','Thiết kế thời trang số','Marketing mạng xã hội','Kế toán kiểm toán'],
+    ans:0, exp:'LGEDV Đà Nẵng tập trung mạnh vào phần mềm ô tô (Automotive Software, C++/Embedded).' },
+  { id:'c4_13', cat:'c4', diff:'medium', src:'PDF 4 – Tuyển dụng FPT Software',
+    q:'Vị trí BrSE/BA/PM tiếng Nhật tại FPT Software yêu cầu chứng chỉ JLPT nào và SOC Engineer dùng công cụ gì?',
+    opts:['JLPT N2/N1 • ELK/Splunk (MITRE ATT&CK)','JLPT N5 • Photoshop/Figma','JLPT N4 • AutoCAD','Không yêu cầu JLPT • Excel'],
+    ans:0, exp:'BrSE yêu cầu N2/N1. SOC Engineer làm việc với ELK, Splunk, SIEM và khung MITRE ATT&CK.' },
+  { id:'c4_14', cat:'c4', diff:'hard', src:'PDF 4 – Tuyển dụng thực tế ĐN',
+    q:'Công ty nào trong tin tuyển dụng có chế độ "15,5 tháng lương" và công ty nào yêu cầu ALCOA+/GxP, ISTQB?',
+    opts:['Glory Software (15,5 tháng) • Code Engine Studio (ALCOA+/GxP, ISTQB)','Axon Active (15,5 tháng) • TechnoPro (ALCOA+)','LGEDV (15,5 tháng) • FPT Software (ALCOA+)','Code Engine Studio (15,5 tháng) • Glory Software (ISTQB)'],
+    ans:0, exp:'Glory Software: 15,5 tháng lương. Code Engine Studio: QA manual, ALCOA+/GxP, ISTQB. Axon Active: .NET 8, C#, Hot Chocolate, ReactJS. TechnoPro: tốt nghiệp trước 3/2027, 122 ngày nghỉ, N2.' },
+  { id:'c4_15', cat:'c4', diff:'easy', src:'PDF 4 – 5 nhóm kỹ năng',
+    q:'Nếu ứng viên KHÔNG có bằng đại học CNTT, yếu tố nào giúp chứng minh năng lực kỹ thuật?',
+    opts:['Các chứng chỉ chuyên môn kỹ thuật cao','Số lượng người theo dõi trên mạng xã hội','Chơi giỏi game trực tuyến','Có nhiều địa chỉ email'],
+    ans:0, exp:'Slide PDF 4 bước 8 nêu rõ: chứng chỉ chuyên môn kỹ thuật cao rất hữu ích khi không có bằng đại học.' },
+
+  // ---------- C5: ĐẠO ĐỨC MÁY TÍNH, ACM & AI (17 câu) ----------
+  { id:'c5_01', cat:'c5', diff:'easy', src:'PDF 5 – Sở hữu trí tuệ',
+    q:'4 hình thức bảo hộ Sở hữu trí tuệ (Intellectual Property) hợp pháp trên slide là?',
+    opts:['Bản quyền, Bằng sáng chế, Thương hiệu, Luật bí mật thương mại','Mật khẩu, Tường lửa, Mã hóa, Sinh trắc học','Email, Blog, Diễn đàn, Ebook','Virus, Worm, Trojan, Zombie'],
+    ans:0, exp:'Copyright, Patent, Trademark, Trade secret.' },
+  { id:'c5_02', cat:'c5', diff:'hard', src:'PDF 5 – Lịch sử đạo đức MT',
+    q:'Học giả nào đặt ra thuật ngữ "computer ethics" (đạo đức máy tính) năm 1976?',
+    opts:['Walter Maner','Norbert Wiener','James Moor','Deborah Johnson'],
+    ans:0, exp:'1950: Wiener. 1973: ACM code đầu tiên. 1976: Walter Maner đặt tên "computer ethics". 1985: Bynum, James Moor, Deborah Johnson.' },
+  { id:'c5_03', cat:'c5', diff:'medium', src:'PDF 5 – Lịch sử đạo đức MT',
+    q:'Năm 1973 đánh dấu cột mốc quan trọng nào?',
+    opts:['ACM thông qua bộ quy tắc đạo đức đầu tiên','Norbert Wiener xuất bản The Human Use of Human Beings','James Moor viết What Is Computer Ethics?','Dartmouth conference'],
+    ans:0, exp:'Năm 1973, ACM (Association for Computing Machinery) thông qua bộ quy tắc đạo đức đầu tiên.' },
+  { id:'c5_04', cat:'c5', diff:'hard', src:'PDF 5 – Định nghĩa James Moor',
+    q:'Hai khái niệm đặc trưng James Moor (1985) nêu ra trong bài luận "What Is Computer Ethics?" là?',
+    opts:['Policy vacuums (khoảng trống chính sách) & Conceptual muddles (rối rắm khái niệm)','Fraud & Forgery','Digitization & Digitalization','Hacker & Cracker'],
+    ans:0, exp:'Công nghệ mới phát triển nhanh tạo ra khoảng trống chính sách và sự rối rắm về khái niệm đạo đức/pháp lý.' },
+  { id:'c5_05', cat:'c5', diff:'medium', src:'PDF 5 – Deborah Johnson',
+    q:'Deborah Johnson (1985) quan niệm thế nào về đạo đức máy tính?',
+    opts:['Máy tính không tạo vấn đề đạo đức hoàn toàn mới, mà tạo phiên bản mới của vấn đề cũ','Máy tính xóa bỏ hoàn toàn mọi quy chuẩn đạo đức truyền thống','Đạo đức máy tính chỉ áp dụng cho siêu máy tính','Đạo đức máy tính chỉ liên quan tới phần cứng'],
+    ans:0, exp:'Johnson: "Computers don’t create new ethical problems. Instead, they pose new versions of standard moral problems..."' },
+  { id:'c5_06', cat:'c5', diff:'medium', src:'PDF 5 – Trách nhiệm (Responsibility)',
+    q:'Sự phân biệt chính xác giữa "Accuracy" và "Access" là?',
+    opts:['Accuracy: người thu thập xác thực độ chính xác • Access: người quản lý kiểm soát quyền truy cập','Accuracy: kiểm soát truy cập • Access: xác thực độ chính xác','Accuracy: sao lưu file • Access: diệt virus','Cả hai đều chỉ mật khẩu cá nhân'],
+    ans:0, exp:'Accuracy = trách nhiệm của người thu thập dữ liệu. Access = trách nhiệm của người quản lý hệ thống.' },
+  { id:'c5_07', cat:'c5', diff:'trap', src:'PDF 5 – Tội phạm máy tính',
+    q:'Đối tượng tội phạm máy tính nào CHIẾM SỐ LƯỢNG CAO NHẤT theo slide PDF 5?',
+    opts:['Nhân viên nội bộ bất mãn hoặc không trung thực','Tin tặc nước ngoài chuyên nghiệp','Học sinh trung học','Tội phạm rửa tiền quốc tế'],
+    ans:0, exp:'Bẫy thi! Nhân viên nội bộ bất mãn hoặc không trung thực chiếm số lượng cao nhất vì có sẵn quyền truy cập.' },
+  { id:'c5_08', cat:'c5', diff:'easy', src:'PDF 5 – Hacker vs Cracker',
+    q:'Theo cách phân biệt nguyên văn trên slide PDF 5, Hacker và Cracker khác nhau ở điểm nào?',
+    opts:['Hacker làm cho vui • Cracker có ý định xấu','Hacker có ý định xấu • Cracker làm cho vui','Hacker chỉ dùng laptop • Cracker chỉ dùng server','Không có sự khác biệt'],
+    ans:0, exp:'Slide PDF 5: hacker làm điều đó cho vui, còn cracker có ý định xấu.' },
+  { id:'c5_09', cat:'c5', diff:'medium', src:'PDF 5 – Virus vs Worm',
+    q:'Điểm khác biệt chính giữa Virus và Worm (sâu máy tính) là?',
+    opts:['Virus gắn liền với tệp/chương trình • Worm liên tục tự sao chép','Virus tự sao chép độc lập • Worm gắn vào file ảnh','Virus là phần cứng • Worm là phần mềm','Virus hợp pháp • Worm bất hợp pháp'],
+    ans:0, exp:'Virus di chuyển gắn liền với các tập tin và chương trình. Worms liên tục tự sao chép.' },
+  { id:'c5_10', cat:'c5', diff:'easy', src:'PDF 5 – Nhập cảnh trái phép',
+    q:'Việc truy cập trái phép vào máy tính người khác dù chỉ để lại "tin nhắn vô hại" thì được xem là?',
+    opts:['Vẫn bất hợp pháp','Hợp pháp nếu không xóa file','Được khuyến khích để cảnh báo','Chỉ vi phạm nếu gây mất điện'],
+    ans:0, exp:'"Nhập cảnh trái phép" và "tin nhắn vô hại" vẫn bị xem là bất hợp pháp.' },
+  { id:'c5_11', cat:'c5', diff:'easy', src:'PDF 5 – Đạo đức người dùng',
+    q:'Để bảo vệ mật khẩu, nguyên tắc 10 trên slide khuyên người dùng KHÔNG nên làm gì?',
+    opts:['Không viết mật khẩu ra giấy hoặc bất cứ nơi nào khác để nhớ','Không đặt mật khẩu dài hơn 8 ký tự','Không dùng chữ hoa trong mật khẩu','Không đổi mật khẩu định kỳ'],
+    ans:0, exp:'Không nên viết mật khẩu ra giấy hay lưu ở nơi người khác dễ xem thấy.' },
+  { id:'c5_12', cat:'c5', diff:'easy', src:'PDF 5 – 5 nguyên tắc Đạo đức AI',
+    q:'5 nguyên tắc cốt lõi về Đạo đức AI trên slide PDF 5 là của học giả nào?',
+    opts:['Luciano Floridi','Melvin Kranzberg','Walter Maner','Andrej Karpathy'],
+    ans:0, exp:'Luciano Floridi đề xuất 5 nguyên tắc: Lợi ích, Không gây hại, Tự chủ, Công bằng, Minh bạch.' },
+  { id:'c5_13', cat:'c5', diff:'medium', src:'PDF 5 – 5 nguyên tắc Đạo đức AI',
+    q:'Nguyên tắc "Minh bạch" trong 5 nguyên tắc Đạo đức AI của Luciano Floridi có nghĩa ngắn gọn là?',
+    opts:['Có thể giải thích được','Tránh tổn hại','Bình đẳng, không thiên vị','Tôn trọng quyết định con người'],
+    ans:0, exp:'Lợi ích (vì con người & XH), Không gây hại (tránh tổn hại), Tự chủ (tôn trọng QĐ con người), Công bằng (bình đẳng), Minh bạch (có thể giải thích).' },
+  { id:'c5_14', cat:'c5', diff:'medium', src:'PDF 5 – Quy tắc ACM',
+    q:'Nguyên tắc nào thuộc Quy tắc ứng xử ACM cho chuyên gia máy tính?',
+    opts:['Ghi công (tín dụng) phù hợp khi sử dụng tài sản trí tuệ của người khác','Sao chép phần mềm bản quyền miễn phục vụ học tập','Giữ bí mật lỗ hổng an ninh nguy hiểm để không ảnh hưởng doanh thu','Bỏ qua quyền riêng tư nếu khách hàng đồng ý chung chung'],
+    ans:0, exp:'ACM yêu cầu tôn trọng SHTT, ghi công đúng, trung thực, tránh tác hại và bảo vệ quyền riêng tư.' },
+  { id:'c5_15', cat:'c5', diff:'medium', src:'PDF 5 – Hướng dẫn bổ sung #6',
+    q:'Khái niệm "Candidness" (hướng dẫn số 6 PDF 5) đối với chuyên gia máy tính có nghĩa là?',
+    opts:['Vô tư, không thiên vị – cởi mở & ngay thẳng về tính năng, an toàn và hạn chế phần mềm','Che giấu lỗi kỹ thuật để kịp deadline','Chỉ báo cáo phần làm tốt cho cấp trên','Tự ý thay đổi hợp đồng'],
+    ans:0, exp:'Candidness: ngay thẳng về cả ưu điểm, độ an toàn lẫn những hạn chế của phần mềm.' },
+  { id:'c5_16', cat:'c5', diff:'easy', src:'PDF 5 – Tái sử dụng phần mềm',
+    q:'Hướng dẫn #5 "Đánh giá việc tái sử dụng phần mềm" nhắc nhở điều gì?',
+    opts:['Đừng giả định phần mềm hiện có là an toàn và dùng lại ngay được','Luôn dùng lại mã cũ để không phải kiểm thử','Xóa hết thư viện cũ trước khi code','Mã nguồn mở không bao giờ có lỗi'],
+    ans:0, exp:'Phải đánh giá an toàn và kiểm thử kỹ khi tái sử dụng phần mềm.' },
+  { id:'c5_17', cat:'c5', diff:'easy', src:'PDF 5 – 4 tội phạm máy tính',
+    q:'4 hành vi tội phạm máy tính phổ biến được ghi bằng tiếng Anh trên slide PDF 5 là?',
+    opts:['Fraud, Sabotage, Information Theft, Forgery','Phishing, Mining, Staking, Trading','Cloud, Edge, Fog, Grid','Copyright, Patent, Trademark, Trade secret'],
+    ans:0, exp:'Lừa gạt (Fraud), phá hoại (Sabotage), trộm thông tin (Information Theft) và giả mạo (Forgery).' },
+
+  // ---------- C6: KIẾN TẬP FPT SOFTWARE — HỆ SINH THÁI, GLOBAL, VĂN HÓA & NGÔN NGỮ (22 câu) ----------
+  { id:'c6_01', cat:'c6', diff:'easy', src:'Ảnh FPT – Key Sectors (4)',
+    q:'5 trụ cột chính (Key Sectors & Strategic Committee) của tập đoàn FPT trên slide Kiến tập gồm?',
+    opts:['Technology, Telecom, Education, Retail/Distribution, Strategic Tech Steering Committee','Technology, Banking, Real Estate, Aviation, Education','Software, Hardware, Agriculture, Energy, Retail','AI, Cloud, Mining, Tourism, Telecom'],
+    ans:0, exp:'5 cột trên slide Key Sectors: Technology, Telecommunications, Education & More, Retail/Distribution & More, Strategic Technology Steering Committee.' },
+  { id:'c6_02', cat:'c6', diff:'medium', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Thành tích nổi bật nào của khối Technology (FPT Software/IS/Smart Cloud/Automotive/Semiconductor) là ĐÚNG?',
+    opts:['Top 40 IT Services châu Á (Gartner) • 2 AI Factories TOP500 (#36, #38)','Top 100 thế giới • 5 AI Factories tại Mỹ','Chưa từng sản xuất mẫu chip bán dẫn nào','Xếp thứ #3 cung cấp dịch vụ IT tại Việt Nam'],
+    ans:0, exp:'Khối Technology: Top 40 IT Services châu Á (Gartner), #1 VN, 2 AI Factories tại Nhật & VN vào TOP500 (#36, #38), đơn hàng 70 triệu chip & 10 mẫu chip.' },
+  { id:'c6_03', cat:'c6', diff:'hard', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Đơn hàng chip bán dẫn và số mẫu chip đã ra mắt của FPT trên slide Key Sectors là bao nhiêu?',
+    opts:['70 triệu chip & 10 mẫu chip','7 triệu chip & 5 mẫu chip','100 triệu chip & 20 mẫu chip','15 triệu chip & 3 mẫu chip'],
+    ans:0, exp:'Slide ghi nguyên văn: "Secured an order of 70 million chips and launched 10 chip models".' },
+  { id:'c6_04', cat:'c6', diff:'medium', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Bản quyền phát sóng độc quyền thể thao của FPT Play tại Việt Nam được nêu trên slide là?',
+    opts:['FIFA Club World Cup 2025™ và Ngoại hạng Anh (EPL) 2026–2031','World Cup 2026 và Champions League 2025–2030','SEA Games 2025 và La Liga 2026–2029','NBA và Formula 1 2025–2030'],
+    ans:0, exp:'FPT Play sở hữu bản quyền độc quyền tại VN cho FIFA Club World Cup 2025™ và English Premier League 2026–2031.' },
+  { id:'c6_05', cat:'c6', diff:'easy', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Báo điện tử số 1 Việt Nam thuộc khối Telecommunications (FPT Online) có bao nhiêu độc giả thường xuyên?',
+    opts:['VnExpress với hơn 40 triệu độc giả thường xuyên','VnExpress với hơn 10 triệu độc giả','Tuổi Trẻ Online với 40 triệu độc giả','Dân Trí với 25 triệu độc giả'],
+    ans:0, exp:'VnExpress là #1 báo điện tử VN với >40M frequent readers.' },
+  { id:'c6_06', cat:'c6', diff:'medium', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Khối Education (FPT Education) đạt cột mốc quy mô và xếp hạng quốc tế nào?',
+    opts:['152.000+ SV/HS • FPTU #80 thế giới SDG8 (THE) • FSB hạng "Excellent"','50.000 SV • FPTU #200 thế giới SDG8','152.000+ SV • FSB hạng "Good"','100.000 SV • #10 châu Á về AI'],
+    ans:0, exp:'152.000+ students at all levels; FPT University #80 worldwide in SDG8 (Decent Work & Economic Growth) theo THE; FSB xếp hạng "Excellent" theo EdUniversal.' },
+  { id:'c6_07', cat:'c6', diff:'trap', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Hệ thống nhà thuốc FPT Long Châu được ghi trên slide hoạt động tại bao nhiêu tỉnh/thành phố và có bao nhiêu trung tâm tiêm chủng?',
+    opts:['34 tỉnh/thành phố • 50 trung tâm tiêm chủng (<1 năm)','63 tỉnh/thành phố • 100 trung tâm tiêm chủng','34 tỉnh/thành phố • 20 trung tâm tiêm chủng','50 tỉnh/thành phố • 34 trung tâm tiêm chủng'],
+    ans:0, exp:'Slide cập nhật theo đơn vị hành chính mới sau sáp nhập: Long Châu phủ 34 provinces & cities và mở 50 vaccination centers trong chưa đầy 1 năm!' },
+  { id:'c6_08', cat:'c6', diff:'medium', src:'Ảnh FPT – Key Sectors (4)',
+    q:'Thành tích phân phối của Synnex FPT và FPT Shop trên slide là gì?',
+    opts:['Cisco best distributor 8 năm liên tiếp • Apple Premium Reseller tại VN','Dell best distributor 5 năm • Samsung Exclusive','HP best distributor 10 năm • Sony Store','Microsoft distributor 3 năm • Xiaomi Store'],
+    ans:0, exp:'Synnex FPT: Cisco Vietnam\'s best distributor 8 năm liên tiếp. FPT Shop: Apple\'s Premium Reseller tại VN.' },
+  { id:'c6_09', cat:'c6', diff:'hard', src:'Ảnh FPT – Key Sectors (4)',
+    q:'FPT cam kết đầu tư bao nhiêu USD cho Viện Nghiên cứu Lượng tử AI & An ninh mạng (QACI)?',
+    opts:['100 triệu USD','50 triệu USD','200 triệu USD','10 triệu USD'],
+    ans:0, exp:'Strategic Technology Steering Committee (gồm QACI, FPT UAV, FMT Railway Mobility, FPT Cyber Security, DCS 5.0) cam kết 100M USD cho QACI.' },
+  { id:'c6_10', cat:'c6', diff:'easy', src:'Ảnh FPT – 90+ Offices',
+    q:'Quy mô hiện diện toàn cầu của FPT Software trên slide là bao nhiêu?',
+    opts:['90+ văn phòng tại 30+ quốc gia & vùng lãnh thổ','50+ văn phòng tại 15 quốc gia','120+ văn phòng tại 50 quốc gia','30+ văn phòng tại 10 quốc gia'],
+    ans:0, exp:'90+ Offices, 30+ Countries & Territories (thực tế liệt kê trên slide: Americas 5 + Europe & ME 12 + Asia 15 = 32).' },
+  { id:'c6_11', cat:'c6', diff:'trap', src:'Ảnh FPT – Global Delivery Model (6)',
+    q:'Tình huống: Nhóm lập trình viên tại Đà Nẵng tận dụng chênh lệch múi giờ làm việc ban đêm cho khách hàng Mỹ để đảm bảo tiến độ 24/7. Đây là mô hình nào?',
+    opts:['Offshore','Onshore','Nearshore','Hybrid Cloud'],
+    ans:0, exp:'Offshore (vd: Vietnam, India, Myanmar) cung cấp chuyên môn sâu, mở rộng quy mô và tận dụng chênh lệch múi giờ làm việc liên tục round-the-clock.' },
+  { id:'c6_12', cat:'c6', diff:'medium', src:'Ảnh FPT – Global Delivery Model (6)',
+    q:'Sự khác biệt chính giữa mô hình Onshore và Nearshore trong Global Delivery Model là gì?',
+    opts:['Onshore: sát khách, định hình yêu cầu & chiến lược • Nearshore: phát triển/kiểm thử phối hợp chặt onsite','Onshore: luôn ở Việt Nam • Nearshore: luôn ở Mỹ','Onshore: làm đêm • Nearshore: chỉ làm hành chính','Hai mô hình hoàn toàn giống nhau'],
+    ans:0, exp:'Onshore làm việc trực tiếp gần khách để định hình yêu cầu/mục tiêu kinh doanh. Nearshore (vd: Mexico, Colombia, Costa Rica, Slovakia, Romania...) hỗ trợ dev & test phối hợp chặt với onsite.' },
+  { id:'c6_13', cat:'c6', diff:'medium', src:'Ảnh FPT – Recruiting & Retention',
+    q:'Bộ số liệu tuyển dụng & nhân sự hàng năm của FPT Software trên slide gồm những con số nào?',
+    opts:['8.000+ tuyển/năm • 10% nghỉ việc • 32% nữ • 25 ngày lấp vị trí','5.000+ tuyển/năm • 20% nghỉ việc • 15% nữ • 60 ngày lấp vị trí','15.000+ tuyển/năm • 5% nghỉ việc • 50% nữ • 10 ngày lấp vị trí','3.000+ tuyển/năm • 12% nghỉ việc • 25% nữ • 45 ngày lấp vị trí'],
+    ans:0, exp:'8.000+ Yearly Recruitments, 10% Attrition Rate, 32% Women, 25 days Fulfillment Time.' },
+  { id:'c6_14', cat:'c6', diff:'medium', src:'Ảnh FPT – Recruiting & Retention',
+    q:'Tỷ lệ nhân sự Gen-Z, trình độ tiếng Anh trung bình và % đánh giá môi trường hạnh phúc tại FPT Software là?',
+    opts:['52% Gen-Z (+15%/năm) • CEFR B2–C1 • 87% hạnh phúc','30% Gen-Z • CEFR A2–B1 • 70% hạnh phúc','70% Gen-Z • CEFR C1–C2 • 95% hạnh phúc','40% Gen-Z • CEFR B1 • 80% hạnh phúc'],
+    ans:0, exp:'52% Gen-Z (tăng 15%/năm), CEFR B2–C1 cho nhóm giao tiếp khách hàng, 87% nhân viên khẳng định môi trường hạnh phúc, TOP 10 Best Large-scale Workplaces VN.' },
+  { id:'c6_15', cat:'c6', diff:'medium', src:'Ảnh FPT – Happy Employees',
+    q:'Con số ấn tượng của phong trào Happy Run năm 2025 và khen thưởng trên MyFPT là?',
+    opts:['21 triệu km (~537 vòng Trái Đất) • 155.600+ lượt ghi nhận MyFPT','10 triệu km (~250 vòng) • 50.000 lượt ghi nhận','50 triệu km (~1.000 vòng) • 300.000 lượt ghi nhận','5 triệu km (~125 vòng) • 109.000 lượt ghi nhận'],
+    ans:0, exp:'21M km Happy Run (~537 vòng Trái Đất), 155.600+ recognitions/rewards qua MyFPT.' },
+  { id:'c6_16', cat:'c6', diff:'easy', src:'Ảnh FPT – Happy Employees',
+    q:'Tổng số giờ học năm 2025, mức tăng năng suất/năm và số sáng kiến mới mỗi năm tại FPT là?',
+    opts:['5 triệu giờ học (109.000+ giờ AI cơ bản) • 30% năng suất • 3.000+ ý tưởng','2 triệu giờ học • 10% năng suất • 500 ý tưởng','10 triệu giờ học • 50% năng suất • 10.000 ý tưởng','1 triệu giờ học • 15% năng suất • 1.000 ý tưởng'],
+    ans:0, exp:'5 million Learning hours (2025) gồm 109.000+ AI basic hours; 30% Annual productivity growth; 3.000+ new ideas & innovations mỗi năm.' },
+  { id:'c6_17', cat:'c6', diff:'easy', src:'Ảnh FPT – Happy Employees',
+    q:'Phúc lợi nào sau đây KHÔNG nằm trong danh sách trên slide Happy Employees của FPT?',
+    opts:['Cấp miễn phí ô tô điện cá nhân cho mọi thực tập sinh','FPT Care & Parents\' Day','Hỗ trợ mua/thuê nhà (Home Buying/Renting Support)','Học phí FPT School & nhà trẻ ngay trong campus'],
+    ans:0, exp:'5 phúc lợi chính: FPT Care, Parents\' Day, Home Buying/Renting Support, FPT School Tuition Fee, Day-care centers in campus.' },
+  { id:'c6_18', cat:'c6', diff:'medium', src:'Ảnh FPT – 2025 Language Training',
+    q:'Mô hình học ngoại ngữ của FPT Software bao gồm mấy ngôn ngữ và 3 nhánh đào tạo nào?',
+    opts:['6 ngôn ngữ • General (A1–C1/N5–N1), Business (F1–F3), Speaking with mentor (TalkTalk/TalkDI)','3 ngôn ngữ • Cơ bản, Nâng cao, Phiên dịch','5 ngôn ngữ • Đọc, Viết, Nghe','4 ngôn ngữ • Online, Offline, Tự học'],
+    ans:0, exp:'6 ngôn ngữ (Nhật, Hàn, Trung, Anh, Pháp, Đức); General training, Business training (F1–F3) và Speaking with mentor (TalkTalk & TalkDI).' },
+  { id:'c6_19', cat:'c6', diff:'hard', src:'Ảnh FPT – 2025 Language Training',
+    q:'Thứ tự đúng của 4 bước trong Hệ thống Edutech đào tạo ngoại ngữ FPT là?',
+    opts:['Landing Page → Learning App → Speaking Hub → Assessment Center & Learning Management','Speaking Hub → Landing Page → Learning App → Assessment Center','Assessment Center → Learning App → Landing Page → Speaking Hub','Learning App → Assessment Center → Speaking Hub → Landing Page'],
+    ans:0, exp:'Chuỗi 4 bước trên sơ đồ: Landing Page → Learning App → Speaking Hub → Assessment Center & Learning Management.' },
+  { id:'c6_20', cat:'c6', diff:'hard', src:'Ảnh FPT – 2025 Language Training',
+    q:'Trong 5 chương trình ngoại ngữ trọng điểm (Key Programs), chương trình nào có quy mô lớn nhất (8.000+)?',
+    opts:['Mass Training (A1–C1)','Language Up for PM (B1 Up – 2.500+)','JP Front-SE (F1, F2, F3 – 1.000+)','JS-KS Programs (B1 – 2.000+)'],
+    ans:0, exp:'Mass Training (A1–C1): 8.000+. Language Up for PM: 2.500+. JS-KS (B1): 2.000+. JP Front-SE: 1.000+. EN Front-SE: 1.000+.' },
+  { id:'c6_21', cat:'c6', diff:'trap', src:'Ảnh FPT – 2025 Language Training',
+    q:'Theo bảng quy đổi ngoại ngữ trên slide FPT, trình độ CEFR "B2" tương đương với các chứng chỉ nào?',
+    opts:['JLPT N2 • TOPIK 5 • HSK 6','JLPT N1 • TOPIK 6 • HSK 7,8,9','JLPT N3 • TOPIK 4 • HSK 4,5','JLPT N4 • TOPIK 2,3 • HSK 3'],
+    ans:0, exp:'B2 = N2 = Topik 5 = HSK 6. (C1 = N1 = Topik 6 = HSK 7,8,9; B1 = N3 = Topik 4 = HSK 4,5).' },
+  { id:'c6_22', cat:'c6', diff:'easy', src:'Ảnh FPT – 2025 Language Training',
+    q:'Nền tảng luyện nói trực tiếp với mentor/AI trên sơ đồ đào tạo ngoại ngữ của FPT tên là gì?',
+    opts:['TalkTalk và TalkDI','SpeakUp và ChatNow','MeetUp và LangBot','VoiceHub và LinguaAI'],
+    ans:0, exp:'Cột "Speaking with mentor" hiển thị đúng 2 hộp: TalkTalk và TalkDI.' },
+
+  // ---------- C7: KIẾN TẬP FPT SOFTWARE — AI-FIRST, FLEZiPT, CASAN & ACADEMY (23 câu) ----------
+  { id:'c7_01', cat:'c7', diff:'trap', src:'Ảnh FPT – What Employers Care About?',
+    q:'Theo mô hình tam giác ASK trên slide "What Employers Care About?", tỷ trọng của Attitude – Skills – Knowledge lần lượt là?',
+    opts:['Attitude 70% – Skills 26% – Knowledge 4%','Knowledge 70% – Skills 26% – Attitude 4%','Skills 50% – Knowledge 30% – Attitude 20%','Attitude 40% – Skills 40% – Knowledge 20%'],
+    ans:0, exp:'Bẫy cực lớn! Attitude (thái độ) chiếm tới 70%, Skills (kỹ năng) 26%, Knowledge (kiến thức) chỉ 4%. Slogan: "YOU CAN MAKE IT".' },
+  { id:'c7_02', cat:'c7', diff:'easy', src:'Ảnh FPT – What Employers Care About?',
+    q:'3 phẩm chất được nhấn mạnh quanh nhân vật minh họa trên slide "What Employers Care About?" là?',
+    opts:['Continuous learning, Responsibility, Proactiveness','Obedience, Punctuality, Silence','Competition, Individualism, Speed','GPA 4.0, Richness, Networking'],
+    ans:0, exp:'Học tập liên tục (Continuous learning), Có trách nhiệm (Responsibility), Chủ động (Proactiveness).' },
+  { id:'c7_03', cat:'c7', diff:'medium', src:'Ảnh FPT – Knowledge & Skills to Prepare',
+    q:'5 mảnh ghép cần chuẩn bị trước khi đi làm trên slide của FPT gồm?',
+    opts:['Education, Soft skills, Foreign languages, International certifications, Practical experience','Math, Physics, Chemistry, History, Coding','Hardware, Network, Cloud, AI, Security','Resume, Cover letter, Suit, Interview, Salary'],
+    ans:0, exp:'5 mảnh ghép: Education (GPA, nền tảng), Soft skills (giao tiếp/nhóm/thuyết trình), Foreign languages (Anh/Nhật), International certs, Practical experience (thực tập, GitHub/Portfolio).' },
+  { id:'c7_04', cat:'c7', diff:'medium', src:'Ảnh FPT – Knowledge & Skills to Prepare',
+    q:'Nhóm chứng chỉ quốc tế nào được liệt kê trên mảnh ghép "International certifications" của FPT?',
+    opts:['OCA, ISTQB, AWS, PMP, CISSP, CEH, CCNA','IELTS, TOEIC, JLPT, TOPIK, HSK','MOS, IC3, Tin học cơ bản','Lái xe B2, Sơ cấp cứu'],
+    ans:0, exp:'Dòng 1: OCA / ISTQB / AWS... Dòng 2: PMP / CISSP / CEH / CCNA...' },
+  { id:'c7_05', cat:'c7', diff:'easy', src:'Ảnh FPT – Knowledge & Skills to Prepare',
+    q:'Trong mảnh ghép "Practical experience", sinh viên nên có minh chứng sản phẩm cụ thể qua kênh nào?',
+    opts:['Demo (GitHub / Portfolio)','Chỉ cần ghi lời hứa trong CV','Nộp bài tập giấy viết tay','Chụp màn hình điểm danh'],
+    ans:0, exp:'Slide nêu rõ: Internship / work experience và Demo (GitHub / Portfolio).' },
+  { id:'c7_06', cat:'c7', diff:'easy', src:'Ảnh FPT – Learning Galaxy (13)',
+    q:'FPT Learning Galaxy bao gồm mấy nền tảng ("hành tinh") và truy cập bằng tài khoản nào?',
+    opts:['6 nền tảng miễn phí bằng email FPT','4 nền tảng trả phí cá nhân','10 nền tảng chỉ dành cho giám đốc','3 nền tảng nội bộ offline'],
+    ans:0, exp:'6 hành tinh miễn phí bằng FPT email account, ghi nhận giờ học MOOC. Triết lý: "learning is not a requirement – it is a privilege".' },
+  { id:'c7_07', cat:'c7', diff:'medium', src:'Ảnh FPT – Learning Galaxy (13)',
+    q:'Danh sách đúng 6 nền tảng trong hệ sinh thái FPT Learning Galaxy là?',
+    opts:['DataCamp, LinkedIn Learning, Coursera, Harvard Business Impact, LevelUp, SkillUp','Udemy, Pluralsight, edX, Khan Academy, YouTube, GitHub','DataCamp, Coursera, Udemy, Kaggle, Notion, Slack','LevelUp, SkillUp, Zoom, Teams, Jira, Trello'],
+    ans:0, exp:'DataCamp (Data & AI), LinkedIn Learning, Coursera, Harvard Business Impact, LevelUp ("All your learning – One platform"), SkillUp ("Know your skills – Close the gaps").' },
+  { id:'c7_08', cat:'c7', diff:'hard', src:'Ảnh FPT – Scale of FPT Academy (12)',
+    q:'Trong 4 tầng đào tạo của FPT Academy, quy mô của Campus Connect và Foundation Program lần lượt là?',
+    opts:['Campus Connect: 20K • Foundation Program: 5K+ tốt nghiệp/năm','Campus Connect: 5K • Foundation Program: 20K/năm','Campus Connect: 100K • Foundation Program: 50K/năm','Campus Connect: 2K • Foundation Program: 10K/năm'],
+    ans:0, exp:'Campus Connect (20K) → Foundation Program (5K+ graduations/year) → Continuous Learning (300K+ enrollments/year) → Extensive training (2.000+ Senior Leaders).' },
+  { id:'c7_09', cat:'c7', diff:'trap', src:'Ảnh FPT – Scale of FPT Academy',
+    q:'6 chiều phát triển năng lực (People Development Dimensions) tại FPT Academy gồm?',
+    opts:['Technical, Soft skills, Process, Domain, Business Skills, Behavioral Skills','Coding, Testing, Deploying, Selling, Marketing, HR','Listening, Speaking, Reading, Writing, Translating, Presenting','Plan, Do, Check, Act, Scale, Optimize'],
+    ans:0, exp:'Sơ đồ lục giác đỏ ở giữa ghi đúng 6 chiều: Technical, Soft skills, Process, Domain, Business Skills, Behavioral Skills.' },
+  { id:'c7_10', cat:'c7', diff:'medium', src:'Ảnh FPT – Scale of FPT Academy',
+    q:'Số liệu Annual Volume của FPT Academy gồm những con số nào?',
+    opts:['25.000+ Early-career • 300.000+ enrollments • 5M+ giờ học • 25.000+ AI Engineers','10.000+ Early-career • 100.000+ enrollments • 1M giờ học • 5.000 AI Engineers','50.000+ Early-career • 500.000+ enrollments • 10M giờ học • 50.000 AI Engineers','5.000+ Early-career • 50.000+ enrollments • 500k giờ học • 1.000 AI Engineers'],
+    ans:0, exp:'25.000+ Early-career Talents, 300.000+ Enrollments, 5.000.000+ Learning Hours, 2.000+ Leaders & Executives, 25.000+ AI Engineers trained, 200+ Top Universities & Tech Alliances.' },
+  { id:'c7_11', cat:'c7', diff:'medium', src:'Ảnh FPT – Scale of FPT Academy (12)',
+    q:'5 trường đại học đối tác quốc tế được in logo ở đáy slide Scale of FPT Academy (12) là?',
+    opts:['NUS, NTU Singapore, SMU, aivancity, University of Sheffield','MIT, Stanford, Harvard, Oxford, Cambridge','Tokyo, Kyoto, Seoul, Tsinghua, Peking','Melbourne, Sydney, Monash, Auckland, NUS'],
+    ans:0, exp:'5 ĐH đối tác: NUS, NTU (Nanyang Technological University), SMU, aivancity (Paris), University of Sheffield.' },
+  { id:'c7_12', cat:'c7', diff:'medium', src:'Ảnh FPT – AI-First Approach (14)',
+    q:'Trên kim tự tháp AI-First Approach, FPT University có bao nhiêu sinh viên và ngành Semiconductor Microelectronics đang có bao nhiêu SV?',
+    opts:['150.000 SV FPTU • 1.600 SV Semiconductor Microelectronics','50.000 SV FPTU • 500 SV Semiconductor','150.000 SV FPTU • 16.000 SV Semiconductor','100.000 SV FPTU • 1.000 SV Semiconductor'],
+    ans:0, exp:'Industry Readiness: 150.000 students in FPT University (chương trình AI cùng Mila, LandingAI, NVIDIA); Semiconductor Microelectronics enrolling 1.600 students.' },
+  { id:'c7_13', cat:'c7', diff:'hard', src:'Ảnh FPT – AI Maturity Model (15)',
+    q:'Thứ tự đúng của 5 cấp độ trong mô hình trưởng thành AI "CASAN" của FPT là?',
+    opts:['1. Curious → 2. Augmented → 3. Standard → 4. Automatic → 5. Native','1. Curious → 2. Automatic → 3. Augmented → 4. Standard → 5. Native','1. Standard → 2. Curious → 3. Augmented → 4. Native → 5. Automatic','1. Basic → 2. Intermediate → 3. Advanced → 4. Expert → 5. Native'],
+    ans:0, exp:'CASAN: Curious (khám phá) → Augmented (hỗ trợ hằng ngày) → Standard (cách làm mặc định) → Automatic (workflow tự động) → Native (kỹ thuật & bàn giao AI-native).' },
+  { id:'c7_14', cat:'c7', diff:'trap', src:'Ảnh FPT – Workforce Architecture (16)',
+    q:'Trong sơ đồ 5 tầng Flezi Workforce Architecture, tầng nào dành cho Testing, Quality & CyberSec và tầng nào là SA & Dev03+?',
+    opts:['Flezi-E2 CyberSec (~4K, 20%) • Flezi-E3 Advance (~2.2K, 10%)','Flezi-E1 (~22K, 85%) • Flezi-F (~32K, 100%)','Flezi-L (~90+, 1%) • Flezi-E2 (~4K, 20%)','Flezi-E3 (~2.2K, 10%) • Flezi-E1 (~22K, 85%)'],
+    ans:0, exp:'Flezi-F (~32K/100%), Flezi-E1 Core (~22K/85%* theo slide), Flezi-E2 CyberSec (~4K/20% Testing/QA/CyberSec), Flezi-E3 Advance (~2.2K/10% SA & Dev03+), Flezi-L Leadership (~90+/1% AI SME/Ambassadors).' },
+  { id:'c7_15', cat:'c7', diff:'trap', src:'Ảnh FPT – AI Programs (17)',
+    q:'Tình huống: Một lập trình viên muốn dùng dữ liệu nội bộ công ty kết hợp LLM (OpenAI/Gemini/AzureAI) để xây dựng hệ thống RAG và AI Agent chạy thực tế. Họ thuộc chương trình nào?',
+    opts:['AI Application Engineer','AI for Everyone','AI-Augmented Engineer','AI Leaderships'],
+    ans:0, exp:'AI Application Engineer: phát triển POC/prototype, ứng dụng AI & Agents sẵn sàng production, tích hợp OpenAI/Gemini/AzureAI thành AI pipeline & RAG.' },
+  { id:'c7_16', cat:'c7', diff:'medium', src:'Ảnh FPT – AI Programs (17)',
+    q:'Chương trình nào trong 5 AI Programs tập trung vào "Engineer new or tune existing AI model and infrastructure"?',
+    opts:['AI Champions and Experts','AI for Everyone','AI-Augmented Engineer','AI Application Engineer'],
+    ans:0, exp:'AI Champions and Experts: hiểu workflow nghiệp vụ tạo giải pháp AI-First, kỹ thuật hóa/tinh chỉnh model AI và hạ tầng.' },
+  { id:'c7_17', cat:'c7', diff:'easy', src:'Ảnh FPT – AI Programs (17)',
+    q:'Chương trình "AI-Augmented Engineer" hướng tới đối tượng người học nào?',
+    opts:['Tất cả nhân sự bàn giao phần mềm, kể cả non-developers','Chỉ riêng ban lãnh đạo cấp cao','Chỉ riêng kỹ sư nghiên cứu model lượng tử','Chỉ riêng sinh viên chưa tốt nghiệp'],
+    ans:0, exp:'"All software delivery staffs including non-developers for higher productivity" — dùng GenAI trong SDLC để tăng năng suất.' },
+  { id:'c7_18', cat:'c7', diff:'trap', src:'Ảnh FPT – AI-First Organization (18)',
+    q:'Chứng nhận ISO/IEC 42001:2023 (AIMS) mà FPT Software đạt được (SGS VN25/00000670) dùng để quản trị lĩnh vực nào và hiệu lực tới bao giờ?',
+    opts:['Hệ thống quản lý AI (AIMS) • 24/12/2025 – 23/12/2028','Bảo mật thông tin (ISMS) • 2024–2027','Quản lý chất lượng (QMS) • 2025–2030','An toàn lao động • 2023–2026'],
+    ans:0, exp:'Bẫy dễ nhầm ISO 27001! ISO/IEC 42001:2023 là chuẩn Hệ thống quản lý AI (AIMS), cấp 24/12/2025, hiệu lực đến 23/12/2028.' },
+  { id:'c7_19', cat:'c7', diff:'hard', src:'Ảnh FPT – AI-First Organization (18)',
+    q:'Số lượng chứng chỉ NVIDIA và FPT Certified AI-Augmented Developers trên slide 18 là bao nhiêu?',
+    opts:['NVIDIA: 9.700+ • AI-Augmented Developers: 25.000+ (100%)','NVIDIA: 1.700+ • AI-Augmented Developers: 9.700+','NVIDIA: 2.500+ • AI-Augmented Developers: 10.000+','NVIDIA: 30+ • AI-Augmented Developers: 5.000+'],
+    ans:0, exp:'NVIDIA: 9.700+, ServiceNow AI: 1.700+, PMI-CPMAI: 30+, Others: 2.500+, FPT Certified AI-Augmented Dev: 25.000+ (100%).' },
+  { id:'c7_20', cat:'c7', diff:'medium', src:'Ảnh FPT – AI-First Organization (18)',
+    q:'Đối tác nào KHÔNG có mặt trong 9 Key Learning Partners của FPT trên slide 18?',
+    opts:['Oracle University','NVIDIA & LandingAI','Mila, PMI & AWS','DataCamp, Microsoft, Google & ServiceNow'],
+    ans:0, exp:'9 đối tác trên slide 18: NVIDIA, LandingAI, Mila, PMI, AWS, DataCamp, Microsoft, Google, ServiceNow.' },
+  { id:'c7_21', cat:'c7', diff:'medium', src:'Ảnh FPT – FLEZiPT Framework',
+    q:'5 thuộc tính vòng ngoài của nền tảng FLEZiPT ("AI-First Evolutionary Platform") là?',
+    opts:['Speed, Scalability, Efficiency, Security, Flexibility','Cost, Quality, Time, Scope, Risk','Volume, Velocity, Variety, Value, Veracity','Curious, Augmented, Standard, Automatic, Native'],
+    ans:0, exp:'5 từ khóa in quanh vòng ngoài FLEZiPT: SPEED, SCALABILITY, EFFICIENCY, SECURITY, FLEXIBILITY.' },
+  { id:'c7_22', cat:'c7', diff:'medium', src:'Ảnh FPT – FLEZiPT Framework',
+    q:'5 liên minh công nghệ toàn cầu (Global AI Allies) của FLEZiPT là?',
+    opts:['NVIDIA, Microsoft, SAP, AWS, Google Cloud','Apple, Meta, Tesla, Amazon, IBM','Cisco, Intel, AMD, Qualcomm, Dell','OpenAI, Anthropic, Mistral, Cohere, Meta'],
+    ans:0, exp:'Bên phải sơ đồ FLEZiPT liệt kê 5 Global AI Allies: NVIDIA, Microsoft, SAP, AWS, Google Cloud.' },
+  { id:'c7_23', cat:'c7', diff:'hard', src:'Ảnh FPT – FLEZiPT Framework',
+    q:'Nhóm sản phẩm Vertical Solutions nào xuất hiện trong vòng xanh lá của khung FLEZiPT?',
+    opts:['FleziNergy, iSuite, MediSight, ONE, MaaZ','Flezi Loop, Flezi Shugo, Flezi Aurora, Flezi Next','DataCamp, Coursera, SkillUp, LevelUp','TalkTalk, TalkDI, Learning App, Speaking Hub'],
+    ans:0, exp:'Vertical Solutions: FleziNergy, iSuite, MediSight, ONE, MaaZ. Còn Flezi Loop/Shugo/Aurora/Next/Foundry thuộc Flezi AI Services.' },
+];
+
+// =====================================================================
+// 3. FLASHCARDS (54 complete cards; 25 FPT + 29 DUT/Core)
+// =====================================================================
+const FLASHCARDS = [
+  // Core C1–C5 (29 cards)
+  { id:'f01', group:'core', topic:'c1', front:'DUT: Thành lập & Triết lý giáo dục', back:'Thành lập 11/7/1975 (2025: 50 năm). Triết lý: "Tư duy – Sáng tạo – Nhân ái". Tầm nhìn 2035: đại học nghiên cứu.' },
+  { id:'f02', group:'core', topic:'c1', front:'DUT: Quy mô khuôn viên & nhân sự', back:'240.291 m² (Phòng học 16.715, Lab 14.252, KTX 14.636). 545 cán bộ (74,4% TS), 17.439 SV (70 quốc tế).' },
+  { id:'f03', group:'core', topic:'c1', front:'Khoa CNTT: Mốc lịch sử 1982–1996', back:'1982: MINSK-22 | 1984: 2 Apple IIe & 3 CBGD | 1994: 29 SV lớp 92T | 1996: QĐ 4430/GD-ĐT (1 trong 7 khoa trọng điểm).' },
+  { id:'f04', group:'core', topic:'c1', front:'Khoa CNTT: Mốc mở ngành 2010–2026', back:'2010: Tiến sĩ | 2016: ATTT | 2020: KHDL & TTNT | 2026: ATTT trên không gian số & CNTT – Kỹ sư tài năng.' },
+  { id:'f05', group:'core', topic:'c1', front:'Phòng máy Khoa CNTT (DUT)', back:'C103: ICPC & báo cáo NCS | C105: Mạng không dây | C128: Chuyên đề 2 (thực hành) | C201: Chuyên đề 1 | LG CyberSecurity Lab.' },
+  { id:'f06', group:'trap', topic:'c1', front:'CTĐT 155 TC & Bẫy DevSecOps', back:'155 TC = 22 (ĐC) + 30 (Toán/KH) + 9 (Bổ trợ 7+2) + 78 (Chuyên nghiệp 64+14) + 16 (TN 6+10). BẪY: DevOps = CNPM; DevSecOps = Mạng MT & TT!' },
+  { id:'f07', group:'core', topic:'c1', front:'Cựu SV CNTT DUT (Khảo sát DN)', back:'Chiếm 43,77% tổng số nhân viên CNTT và 41,51% tổng số nhân viên quản lý.' },
+  { id:'f08', group:'trap', topic:'c1', front:'Nghịch lý Jevons (1865)', back:'William Stanley Jevons: "Hiệu quả không làm giảm nhu cầu — nó mở khóa nhu cầu." ATM (1970–2010): chi nhánh +43%, tổng GDV ~300k → ~600k.' },
+  { id:'f09', group:'trap', topic:'c1', front:'GitHub 2025 & BLS & IT VN', back:'GitHub: +36M dev (~1/giây), +25% commit, 43.2M PR/tháng (+23%). BLS 2024–34: +15%. VN: cần >700k, có ~530k (thiếu ~200k).' },
+  { id:'f10', group:'core', topic:'c2', front:'Chuỗi giá trị D – I – K', back:'Data (thô) → Information (có ngữ cảnh) → Knowledge (kinh nghiệm + quy tắc logic để ra quyết định).' },
+  { id:'f11', group:'core', topic:'c2', front:'6 thành phần HTTT', back:'Con người (QUAN TRỌNG NHẤT: End Users & Admins), Qui trình, Phần mềm, Phần cứng, Dữ liệu, Kết nối mạng.' },
+  { id:'f12', group:'core', topic:'c2', front:'4 loại Phần mềm hệ thống', back:'OS (Hệ điều hành), Utilities (Tiện ích), Device Drivers (Trình điều khiển), Compilers (Chương trình dịch).' },
+  { id:'f13', group:'core', topic:'c2', front:'4 thế hệ máy tính (Gen 1–4)', back:'Gen 1 (1940–56): Chân không | Gen 2 (1956–63): Transistor | Gen 3 (1964–71): IC Silicon | Gen 4 (1971–nay): VLSI/ULSI.' },
+  { id:'f14', group:'trap', topic:'c2', front:'ENIAC (1945) vs Smartphone', back:'ENIAC: 167 m², 30 tấn, 18.000 bóng đèn, 150 kW, ~5.000 phép cộng/s. Smartphone: ~180g, >10 TOPS.' },
+  { id:'f15', group:'trap', topic:'c2', front:'Digitization vs Digitalization vs DX', back:'Digitization: giấy → PDF/Excel | Digitalization: tự động hóa quy trình (vân tay, E-invoice) | DX: đổi mô hình (app gọi xe tự thanh toán).' },
+  { id:'f16', group:'core', topic:'c2', front:'LMS vs MOOCs & Collaboration Stack', back:'LMS: Moodle/Canvas/Blackboard | MOOCs: Coursera/edX | Dự án: Jira/Trello/Asana | Chat: Slack/Teams/Zoom | Code: GitHub/GitLab.' },
+  { id:'f17', group:'core', topic:'c2', front:'ARPANET, WWW & Melvin Kranzberg', back:'ARPANET: 1969 • WWW: 1991. Melvin Kranzberg (1986): "Công nghệ không tốt, cũng không xấu; nó cũng chẳng hề trung lập."' },
+  { id:'f18', group:'core', topic:'c3', front:'CMCN 4.0 & 4 thành phần IoT', back:'CMCN 4.0: CPS (Cyber-Physical Systems). IoT: Things, Connectivity, Data, Analytics.' },
+  { id:'f19', group:'trap', topic:'c3', front:'IoT 2010 vs 2016 vs 2026', back:'2010: Connected, Wi-Fi g/n, Silos | 2016: Sensing, Cloud, Zigbee/Z-Wave | 2026: AIoT, Edge AI/TinyML, 5G RedCap/NTN, Matter & Thread, AI Agent.' },
+  { id:'f20', group:'trap', topic:'c3', front:'Big Data 3Vs & 1 Zettabyte', back:'3Vs: Volume, Velocity, Variety. 1 ZB = 10²¹ byte. 2020 = 44 ZB (~6,6 lần Trái Đất–Mặt Trăng). 60s = 1.820 TB, 698.445 Google search.' },
+  { id:'f21', group:'core', topic:'c3', front:'4 Science Paradigms', back:'Empirical (Thực nghiệm) → Theoretical (Lý thuyết) → Computational (Mô phỏng) → Data exploration (eScience).' },
+  { id:'f22', group:'trap', topic:'c3', front:'AI Timeline (1941–1997)', back:'1956: Dartmouth (Birth of AI) | 1958: LISP | 1968: SHRDLU | 1970: Chuyên gia | 1972: PROLOG | 1982–92: FGCS | 1986: hạ kỳ thủ | 1997: RoboCup.' },
+  { id:'f23', group:'trap', topic:'c3', front:'Tam giác CIA (ATTT)', back:'Confidentiality (Bí mật) • Integrity (Toàn vẹn – ít phổ biến nhưng nghiêm trọng hơn!) • Availability (Sẵn sàng – DDoS) + Tính xác thực.' },
+  { id:'f24', group:'trap', topic:'c4', front:'BA & Tech Sales vs Tester & SA', back:'BA & Tech Sales: KHÔNG nhất thiết bằng kỹ thuật. Tester: không nhất thiết code giỏi (hiểu tốt mã). SA: ít nhất 1 năm KN.' },
+  { id:'f25', group:'core', topic:'c4', front:'Lương IT VN & 5 giai đoạn', back:'Mới ra trường: 12–25 triệu • Senior: 40–70 triệu+. Junior → Mid → Senior/Lead → Manager(CTO)/Expert(AI,Sec,Cloud) → Startup/Global.' },
+  { id:'f26', group:'core', topic:'c4', front:'Tuyển dụng thực tế Đà Nẵng', back:'LGEDV: Automotive C++/Embedded | FPT: BrSE (N2/N1), SOC (ELK/Splunk) | Code Engine: ALCOA+/GxP, ISTQB | Glory: 15,5 tháng lương.' },
+  { id:'f27', group:'trap', topic:'c5', front:'Lịch sử Đạo đức máy tính', back:'1950: Norbert Wiener | 1973: ACM code đầu tiên | 1976: Walter Maner đặt tên "computer ethics" | 1985: James Moor & Deborah Johnson.' },
+  { id:'f28', group:'trap', topic:'c5', front:'Accuracy vs Access & Tội phạm đông nhất', back:'Accuracy = người thu thập; Access = người quản lý. Tội phạm đông nhất: NHÂN VIÊN NỘI BỘ bất mãn/không trung thực.' },
+  { id:'f29', group:'core', topic:'c5', front:'5 nguyên tắc Đạo đức AI (Luciano Floridi)', back:'1. Lợi ích • 2. Không gây hại • 3. Tự chủ • 4. Công bằng • 5. Minh bạch (Có thể giải thích).' },
+
+  // FPT Software Field Trip C6–C7 (25 cards)
+  { id:'f30', group:'fpt', topic:'c6', front:'FPT: 5 trụ cột (Key Sectors)', back:'Technology • Telecommunications • Education & More • Retail, Distribution & More • Strategic Technology Steering Committee.' },
+  { id:'f31', group:'fpt', topic:'c6', front:'FPT Technology: Thành tích & Chip', back:'Top 40 IT Services châu Á (Gartner), #1 VN, 2 AI Factories TOP500 (#36, #38), đơn hàng 70 triệu chip & 10 mẫu chip.' },
+  { id:'f32', group:'fpt', topic:'c6', front:'FPT Telecom & FPT Play', back:'#1 Cloud & DC, Top 3 viễn thông VN, VnExpress (>40M độc giả), FPT Play độc quyền FIFA Club World Cup 2025™ & EPL 2026–2031.' },
+  { id:'f33', group:'fpt', topic:'c6', front:'FPT Education: Quy mô & Xếp hạng', back:'152.000+ SV/HS. FPT University #80 thế giới SDG8 (THE). FSB hạng "Excellent" (EdUniversal).' },
+  { id:'f34', group:'trap', topic:'c6', front:'FPT Long Châu & Synnex FPT', back:'Long Châu: 34 tỉnh/thành (hành chính mới) & 50 trung tâm tiêm chủng (<1 năm). Synnex: Cisco best distributor 8 năm. FPT Shop: Apple Premium Reseller.' },
+  { id:'f35', group:'fpt', topic:'c6', front:'QACI & Strategic Tech Committee', back:'QACI (lượng tử AI & an ninh mạng): cam kết 100 triệu USD. Cùng FPT UAV, FMT Railway Mobility, FPT Cyber Security, DCS 5.0.' },
+  { id:'f36', group:'fpt', topic:'c6', front:'FPT Toàn cầu: 90+ Offices / 30+ Countries', back:'Americas (5): USA, Canada, Colombia, Costa Rica, Mexico. Europe & ME (12). Asia (15). Thực tế đếm trên slide = 32 quốc gia/vùng.' },
+  { id:'f37', group:'trap', topic:'c6', front:'Onshore vs Nearshore vs Offshore', back:'Onshore: gần khách, định hình yêu cầu • Nearshore: dev/test phối hợp chặt onsite • Offshore: chuyên môn sâu, lệch múi giờ 24/7 (VN, India, Myanmar).' },
+  { id:'f38', group:'fpt', topic:'c6', front:'FPT Recruiting & Retention', back:'8.000+ tuyển/năm • 10% nghỉ việc • 32% nữ • 25 ngày lấp vị trí • 52% Gen-Z (+15%/năm) • CEFR B2–C1 • 87% hạnh phúc • TOP 10 VN.' },
+  { id:'f39', group:'fpt', topic:'c6', front:'FPT Happy Employees 2025', back:'21M km Happy Run (~537 vòng Trái Đất) • 155.600+ ghi nhận MyFPT • 30% năng suất/năm • 5M giờ học (109k AI cơ bản) • 3.000+ sáng kiến/năm.' },
+  { id:'f40', group:'fpt', topic:'c6', front:'FPT Phúc lợi nhân viên', back:'FPT Care • Parents\' Day • Home Buying/Renting Support • FPT School Tuition Fee • Day-care centers in campus.' },
+  { id:'f41', group:'fpt', topic:'c6', front:'Language Training 2025: 3 nhánh & Edutech', back:'6 ngôn ngữ. General (A1–C1), Business (F1–F3), Mentor (TalkTalk/TalkDI). Edutech: Landing Page → Learning App → Speaking Hub → Assessment Center.' },
+  { id:'f42', group:'trap', topic:'c6', front:'Bảng quy đổi CEFR – JLPT – TOPIK – HSK', back:'B1 = N3 = Topik 4 = HSK 4,5 | B2 = N2 = Topik 5 = HSK 6 | C1 = N1 = Topik 6 = HSK 7,8,9.' },
+  { id:'f43', group:'trap', topic:'c7', front:'Tam giác ASK: What Employers Care About?', back:'Attitude: 70% • Skills: 26% • Knowledge: 4%. Slogan: "YOU CAN MAKE IT". 3 phẩm chất: Continuous learning, Responsibility, Proactiveness.' },
+  { id:'f44', group:'fpt', topic:'c7', front:'5 mảnh ghép chuẩn bị (FPT)', back:'Education (GPA, nền tảng) • Soft skills • Foreign languages (Anh/Nhật) • International certs (OCA/ISTQB/AWS/PMP/CISSP/CEH/CCNA) • Practical exp (GitHub/Portfolio).' },
+  { id:'f45', group:'fpt', topic:'c7', front:'Learning Galaxy (6 hành tinh miễn phí)', back:'Miễn phí bằng email FPT: DataCamp, LinkedIn Learning, Coursera, Harvard Business Impact, LevelUp, SkillUp. "Learning is a privilege."' },
+  { id:'f46', group:'fpt', topic:'c7', front:'FPT Academy: 4 tầng & 6 chiều', back:'Campus Connect (20K) → Foundation (5K+/năm) → Continuous (300K+/năm) → Leadership (2.000+). 6 chiều: Technical, Soft, Process, Domain, Business, Behavioral.' },
+  { id:'f47', group:'trap', topic:'c7', front:'FPT Academy Annual Volume & 5 ĐH đối tác', back:'25.000+ Early-career • 300.000+ enrollments • 5M+ giờ học • 2.000+ leaders • 25.000+ AI Eng • 200+ alliances. ĐH: NUS, NTU, SMU, aivancity, Sheffield.' },
+  { id:'f48', group:'fpt', topic:'c7', front:'AI-First Approach Pyramid (FPT)', back:'150.000 SV FPTU (Mila, LandingAI, NVIDIA); Semiconductor Microelectronics 1.600 SV; Top 30% AI Residency; Top 5% AI-immersive.' },
+  { id:'f49', group:'trap', topic:'c7', front:'CASAN AI Maturity Model (5 cấp)', back:'1. Curious → 2. Augmented → 3. Standard (mặc định) → 4. Automatic → 5. Native (AI-native engineering & delivery).' },
+  { id:'f50', group:'trap', topic:'c7', front:'Flezi Workforce Architecture (5 tầng)', back:'Flezi-F (~32K/100%) • Flezi-E1 (~22K/85%*) • Flezi-E2 CyberSec (~4K/20%) • Flezi-E3 Advance (~2.2K/10% SA & Dev03+) • Flezi-L (~90+/1%).' },
+  { id:'f51', group:'fpt', topic:'c7', front:'5 AI Programs của FPT', back:'AI for Everyone • AI-Augmented Engineer (cả non-dev) • AI Application Engineer (LLM, Agents, RAG) • AI Champions & Experts (tune model) • AI Leaderships.' },
+  { id:'f52', group:'trap', topic:'c7', front:'ISO/IEC 42001:2023 (AIMS)', back:'Hệ thống quản lý AI (SGS VN25/00000670), cấp 24/12/2025 – hiệu lực 23/12/2028. (KHÔNG nhầm ISO 27001 bảo mật!)' },
+  { id:'f53', group:'fpt', topic:'c7', front:'Key AI Certifications & 9 Partners', back:'NVIDIA 9.700+ • ServiceNow AI 1.700+ • PMI-CPMAI 30+ • Others 2.500+ • AI-Augmented Dev 25.000+ (100%). 9 đối tác: NVIDIA, LandingAI, Mila, PMI, AWS, DataCamp, MS, Google, ServiceNow.' },
+  { id:'f54', group:'fpt', topic:'c7', front:'FLEZiPT Framework', back:'5 thuộc tính: Speed, Scalability, Efficiency, Security, Flexibility. Allies: NVIDIA, MS, SAP, AWS, Google Cloud. Vertical: FleziNergy, iSuite, MediSight, ONE, MaaZ.' },
+];
+
+// =====================================================================
+// 4. APPLICATION STATE & HELPERS
+// =====================================================================
+let state = {
+  view: 'home', // home | exam | practice | notebook | flashcards | cheatsheet
+  history: loadJSON(STORAGE_KEYS.history, []),
+  qstats: loadJSON(STORAGE_KEYS.stats, {}),
+  bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
+  fcKnown: loadJSON(STORAGE_KEYS.fcKnown, []),
+  // Exam
+  examMode: 'balanced', // balanced | heavy_fpt | hunter_10 | fpt_only
+  examSession: null,
+  // Practice
+  pConfig: { cat: 'all', diff: 'all', count: '10', sprint: false },
+  pSession: null,
+  // Notebook
+  nbTab: 'wrong', // wrong | flagged | history
+  // Flashcards
+  fcGroup: 'all',
+  fcList: [],
+  fcIndex: 0,
+  fcFlipped: false,
+  // Cheat sheet
+  csTab: 'fpt_eco',
+  csQuery: '',
+};
+
+function loadJSON(key, fb) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtTime(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+function shuffle(a) { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+function prepQ(q, doShuffle = true) {
+  const opts = q.opts.map((t, i) => ({ t, ok: i === q.ans }));
+  const arr = doShuffle ? shuffle(opts) : opts;
+  return { ...q, dOpts: arr.map(o => o.t), dAns: arr.findIndex(o => o.ok) };
+}
+
+function recordAnswer(qId, isRight) {
+  if (!state.qstats[qId]) state.qstats[qId] = { right: 0, wrong: 0, streak: 0, lastWrong: false };
+  const s = state.qstats[qId];
+  if (isRight) { s.right++; s.streak++; if (s.streak >= 2) s.lastWrong = false; }
+  else { s.wrong++; s.streak = 0; s.lastWrong = true; }
+  saveJSON(STORAGE_KEYS.stats, state.qstats);
+}
+
+function toggleBookmark(qId) {
+  if (state.bookmarks.includes(qId)) { state.bookmarks = state.bookmarks.filter(x => x !== qId); toast('Đã bỏ đánh dấu'); }
+  else { state.bookmarks.push(qId); toast('Đã lưu vào Đánh dấu'); }
+  saveJSON(STORAGE_KEYS.bookmarks, state.bookmarks);
+  render();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(window.__tTimer);
+  window.__tTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+let modalCb = null;
+function openModal({ title, message, confirmText = 'Đồng ý', icon = '⚠️', onConfirm }) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-message').textContent = message;
+  document.getElementById('modal-icon').textContent = icon;
+  const btn = document.getElementById('modal-confirm');
+  btn.textContent = confirmText; modalCb = onConfirm;
+  btn.onclick = () => { closeModal(); if (modalCb) modalCb(); };
+  const ov = document.getElementById('modal-overlay');
+  ov.classList.remove('hidden'); ov.classList.add('flex');
+}
+function closeModal() { const ov = document.getElementById('modal-overlay'); ov.classList.add('hidden'); ov.classList.remove('flex'); }
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+  document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = isDark ? 'Sáng' : 'Tối';
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(STORAGE_KEYS.theme);
+  const dark = saved === 'dark' || (!saved && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', !!dark);
+  document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = dark ? 'Sáng' : 'Tối';
+}
+
+function exportProgress() {
+  const data = { version: 2, exportedAt: new Date().toISOString(), history: state.history, qstats: state.qstats, bookmarks: state.bookmarks, fcKnown: state.fcKnown };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dut_nmn_v2_progress.json'; a.click();
+  toast('Đã xuất file tiến độ JSON!');
+}
+
+function importProgress(ev) {
+  const file = ev.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (d.history) state.history = d.history;
+      if (d.qstats) state.qstats = d.qstats;
+      if (d.bookmarks) state.bookmarks = d.bookmarks;
+      if (d.fcKnown) state.fcKnown = d.fcKnown;
+      saveJSON(STORAGE_KEYS.history, state.history);
+      saveJSON(STORAGE_KEYS.stats, state.qstats);
+      saveJSON(STORAGE_KEYS.bookmarks, state.bookmarks);
+      saveJSON(STORAGE_KEYS.fcKnown, state.fcKnown);
+      toast('Nhập tiến độ thành công!'); render();
+    } catch { toast('File JSON không hợp lệ!'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+function resetAllData() {
+  openModal({
+    title: 'Đặt lại toàn bộ dữ liệu?',
+    message: 'Lịch sử thi thử, thống kê đúng/sai, câu đánh dấu và tiến độ flashcard (dut_nmn_v2_) sẽ bị xóa.',
+    confirmText: 'Xóa tất cả',
+    onConfirm: () => {
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      state.history = []; state.qstats = {}; state.bookmarks = []; state.fcKnown = [];
+      toast('Đã đặt lại dữ liệu!'); render();
+    }
+  });
+}
+
+// =====================================================================
+// 5. NAVIGATION & READINESS CALCULATION
+// =====================================================================
+function stopPracticeTimer() { if (state.pSession?.timerId) { clearInterval(state.pSession.timerId); state.pSession.timerId = null; } }
+
+function switchView(view) {
+  if (state.view === 'exam' && view !== 'exam' && state.examSession && !state.examSession.finished) {
+    openModal({
+      title: 'Rời phòng thi?',
+      message: 'Đồng hồ vẫn tiếp tục đếm khi bạn rời màn hình. Bạn có thể quay lại nộp bài bất cứ lúc nào.',
+      confirmText: 'Rời phòng thi', icon: '⏱️',
+      onConfirm: () => { stopPracticeTimer(); state.view = view; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    return;
+  }
+  stopPracticeTimer();
+  state.view = view; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function computeStats() {
+  let attempted = 0, masterOk = 0;
+  QUESTIONS.forEach(q => {
+    const s = state.qstats[q.id];
+    if (s && (s.right + s.wrong) > 0) {
+      attempted++;
+      if (s.right > s.wrong || s.streak >= 2) masterOk++;
+    }
+  });
+  const topicPerf = TOPICS.map(t => {
+    const qs = QUESTIONS.filter(q => q.cat === t.id);
+    let r = 0, w = 0;
+    qs.forEach(q => { const s = state.qstats[q.id]; if (s) { r += s.right; w += s.wrong; } });
+    const total = r + w;
+    const acc = total ? Math.round((r / total) * 100) : 0;
+    return { t, count: qs.length, total, acc, done: qs.filter(q => state.qstats[q.id]).length };
+  });
+  const bankPct = QUESTIONS.length ? (masterOk / QUESTIONS.length) * 100 : 0;
+  const topicsOver80 = (topicPerf.filter(p => p.acc >= 80 && p.total > 0).length / TOPICS.length) * 100;
+  const latestAvg = state.history.length ? (state.history.slice(0, 3).reduce((a, b) => a + b.score, 0) / Math.min(3, state.history.length)) * 10 : 0;
+  const readiness = Math.round(bankPct * 0.45 + topicsOver80 * 0.25 + latestAvg * 0.30);
+  const weakest = [...topicPerf].sort((a, b) => (a.total ? a.acc : -1) - (b.total ? b.acc : -1))[0];
+  return { attempted, masterOk, topicPerf, readiness, weakest };
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const act = btn.dataset.nav === state.view;
+    btn.className = act
+      ? 'nav-btn shrink-0 px-3 py-1.5 lg:py-2 rounded-lg text-xs lg:text-sm font-bold bg-dut-gold text-dut-navy shadow-sm transition-all'
+      : 'nav-btn shrink-0 px-3 py-1.5 lg:py-2 rounded-lg text-xs lg:text-sm font-medium text-blue-100 hover:bg-white/15 hover:text-white transition-all';
+  });
+}
+
+function render() {
+  updateNav();
+  const root = document.getElementById('app-root');
+  if (!root) return;
+  if (state.view === 'home') root.innerHTML = renderHome();
+  else if (state.view === 'exam') root.innerHTML = renderExam();
+  else if (state.view === 'practice') root.innerHTML = renderPractice();
+  else if (state.view === 'notebook') root.innerHTML = renderNotebook();
+  else if (state.view === 'flashcards') root.innerHTML = renderFlashcards();
+  else if (state.view === 'cheatsheet') root.innerHTML = renderCheatSheet();
+}
+
+// =====================================================================
+// 6. VIEW 1: DASHBOARD (HOME)
+// =====================================================================
+function renderHome() {
+  const { attempted, masterOk, topicPerf, readiness, weakest } = computeStats();
+  const wrongActive = QUESTIONS.filter(q => state.qstats[q.id]?.lastWrong).length;
+  const fcDone = state.fcKnown.length;
+  const best = state.history.length ? Math.max(...state.history.map(h => h.score)).toFixed(2) : '--';
+
+  return `
+    <div class="space-y-6">
+      <!-- Hero -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-dut-navy via-dut-blue to-[#0b3966] text-white p-6 sm:p-8 shadow-xl">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-fpt-orange/20 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-dut-gold text-dut-navy">50 CÂU / 45 PHÚT (54s/câu)</span>
+              <span class="px-2.5 py-1 rounded-full bg-fpt-orange text-white">✓ 17 ẢNH THẬT FPT SOFTWARE</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Săn điểm <span class="text-dut-yellow">9–10</span> môn Nhập môn ngành CNTT
+            </h1>
+            <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+              Tổng hợp <strong>135 câu trắc nghiệm</strong>, <strong>54 thẻ Flashcard 3D</strong> và <strong>Cheat Sheet 7 tab</strong> từ 5 bộ slide bài giảng DUT + toàn bộ 17 ảnh thật buổi Kiến tập FPT Software Đà Nẵng.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button onclick="state.examMode='balanced'; startExam()" class="px-4 py-2.5 rounded-xl bg-dut-gold hover:bg-dut-yellow text-dut-navy font-extrabold text-sm shadow-lg">🚀 Thi chuẩn 50 câu</button>
+              <button onclick="state.examMode='heavy_fpt'; startExam()" class="px-4 py-2.5 rounded-xl bg-fpt-orange hover:opacity-95 text-white font-bold text-sm shadow-md">🔥 Đề 50/50 nặng FPT</button>
+              <button onclick="state.examMode='hunter_10'; startExam()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/20">🎯 Săn điểm 10 (Khó/Bẫy)</button>
+            </div>
+          </div>
+
+          <!-- Readiness Ring -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 min-w-[240px] flex flex-col items-center text-center gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-dut-yellow">Readiness Score</div>
+            <div class="font-mono-num text-5xl font-extrabold text-white">${readiness}<span class="text-2xl text-dut-yellow">%</span></div>
+            <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden">
+              <div class="h-full ${readiness>=80?'bg-emerald-400':readiness>=50?'bg-dut-gold':'bg-fpt-orange'} transition-all" style="width:${readiness}%"></div>
+            </div>
+            <div class="text-xs text-blue-100">Đã nắm vững <strong class="font-mono-num text-white">${masterOk}/${QUESTIONS.length}</strong> câu • Best: <strong class="font-mono-num text-dut-yellow">${best}</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Shortcuts -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button onclick="startWeakestTopic('${weakest.t.id}')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-dut-blue text-left shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">Chuyên đề yếu nhất</div>
+          <div class="font-extrabold text-sm text-dut-navy dark:text-dut-yellow mt-1 truncate">${weakest.t.short}</div>
+          <div class="text-xs text-dut-blue dark:text-sky-400 font-bold mt-1">Luyện ngay →</div>
+        </button>
+        <button onclick="startWeaknessDrill()" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-left shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">Cày câu đang sai</div>
+          <div class="font-mono-num font-extrabold text-xl text-rose-600 dark:text-rose-400 mt-0.5">${wrongActive} câu</div>
+          <div class="text-xs text-rose-600 dark:text-rose-400 font-bold mt-0.5">Weakness Drill →</div>
+        </button>
+        <button onclick="startSprint54()" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-fpt-orange text-left shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">Tập phản xạ thi thật</div>
+          <div class="font-mono-num font-extrabold text-xl text-fpt-orange mt-0.5">54s / câu</div>
+          <div class="text-xs text-fpt-orange font-bold mt-0.5">Bật Sprint 54s →</div>
+        </button>
+        <button onclick="switchView('flashcards')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-dut-gold text-left shadow-sm">
+          <div class="text-xs text-slate-500 font-semibold">Tiến độ Flashcard 3D</div>
+          <div class="font-mono-num font-extrabold text-xl text-amber-600 dark:text-dut-yellow mt-0.5">${fcDone}/${FLASHCARDS.length}</div>
+          <div class="text-xs text-amber-600 dark:text-dut-yellow font-bold mt-0.5">Lật thẻ nhớ số →</div>
+        </button>
+      </section>
+
+      <!-- 7 Topics Progress Chart -->
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-dut-navy dark:text-white">Tiến độ & Độ chính xác 7 chuyên đề (C1–C7)</h2>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold">C1–C5: Slide DUT (90 câu)</span>
+            <span class="px-2 py-0.5 rounded bg-orange-100 text-fpt-orange dark:bg-orange-950/60 dark:text-orange-300 font-bold">C6–C7: Ảnh FPT (45 câu)</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3.5">
+          ${topicPerf.map(p => `
+            <div class="p-3.5 rounded-2xl border ${p.t.isFpt ? 'border-orange-200 dark:border-orange-900/60 bg-orange-50/40 dark:bg-orange-950/15' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30'} space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.t.badge}">${p.t.src}</span>
+                  <div class="font-bold text-sm text-slate-900 dark:text-white mt-1 truncate">${p.t.name}</div>
+                </div>
+                <button onclick="startWeakestTopic('${p.t.id}')" class="shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-dut-blue">Luyện</button>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500 font-mono-num">
+                <span>Đã làm: ${p.done}/${p.count} câu</span>
+                <span class="font-bold ${p.acc>=80?'text-emerald-600':p.total>0?'text-amber-600':'text-slate-400'}">${p.total ? p.acc + '% đúng' : 'Chưa làm'}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full ${p.t.bar} rounded-full transition-all" style="width:${p.total ? p.acc : 0}%"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+          <span>Đã thử <strong class="font-mono-num text-slate-800 dark:text-white">${attempted}/${QUESTIONS.length}</strong> câu hỏi trên toàn ngân hàng.</span>
+          <button onclick="resetAllData()" class="text-rose-600 font-semibold hover:underline">Đặt lại dữ liệu (dut_nmn_v2_)</button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// =====================================================================
+// 7. VIEW 2: EXAM SIMULATOR (4 MODES + 54s PACING BAR)
+// =====================================================================
+const EXAM_MODES = {
+  balanced: { label: 'Đề chuẩn cân bằng', desc: '~33 câu C1–C5 + ~17 câu C6–C7 (Kiến tập FPT)', total: 50, mins: 45 },
+  heavy_fpt: { label: 'Đề nặng Kiến tập (50/50)', desc: '25 câu C1–C5 + 25 câu C6–C7', total: 50, mins: 45 },
+  hunter_10: { label: 'Đề săn điểm 10 (Khó & Bẫy)', desc: 'Ưu tiên toàn bộ câu diff: hard & trap', total: 40, mins: 36 },
+  fpt_only: { label: 'Chuyên sâu Kiến tập FPT', desc: 'Toàn bộ 45 câu từ C6 & C7', total: 45, mins: 40 },
+};
+
+function buildExamList(mode) {
+  const pick = (cats, n) => shuffle(QUESTIONS.filter(q => cats.includes(q.cat))).slice(0, n);
+  let raw = [];
+  if (mode === 'balanced') raw = [...pick(['c1'],7), ...pick(['c2'],6), ...pick(['c3'],8), ...pick(['c4'],5), ...pick(['c5'],7), ...pick(['c6'],8), ...pick(['c7'],9)];
+  else if (mode === 'heavy_fpt') raw = [...pick(['c1'],5), ...pick(['c2'],5), ...pick(['c3'],5), ...pick(['c4'],5), ...pick(['c5'],5), ...pick(['c6'],12), ...pick(['c7'],13)];
+  else if (mode === 'hunter_10') {
+    const ht = shuffle(QUESTIONS.filter(q => q.diff === 'hard' || q.diff === 'trap'));
+    const rest = shuffle(QUESTIONS.filter(q => q.diff === 'medium'));
+    raw = [...ht, ...rest].slice(0, 40);
+  } else {
+    raw = shuffle(QUESTIONS.filter(q => q.cat === 'c6' || q.cat === 'c7'));
+  }
+  return shuffle(raw).map(q => prepQ(q, true));
+}
+
+function startExam() {
+  if (state.examSession?.timerId) clearInterval(state.examSession.timerId);
+  const cfg = EXAM_MODES[state.examMode] || EXAM_MODES.balanced;
+  const qs = buildExamList(state.examMode);
+  const totalSec = cfg.mins * 60;
+  state.examSession = {
+    mode: state.examMode, modeLabel: cfg.label, questions: qs,
+    answers: new Array(qs.length).fill(null), flags: new Array(qs.length).fill(false),
+    current: 0, totalSec, remainingSec: totalSec, finished: false, resultFilter: 'all',
+    timerId: null,
+  };
+  state.examSession.timerId = setInterval(() => {
+    const s = state.examSession;
+    if (!s || s.finished) return;
+    s.remainingSec--;
+    updateExamTimerUI();
+    if (s.remainingSec <= 0) submitExam(true);
+  }, 1000);
+  state.view = 'exam'; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateExamTimerUI() {
+  const s = state.examSession; if (!s) return;
+  const el = document.getElementById('exam-timer');
+  if (el) {
+    el.textContent = fmtTime(s.remainingSec);
+    el.className = 'font-mono-num text-2xl font-extrabold tabular-nums ' + (s.remainingSec < 300 ? 'text-red-400 timer-critical' : s.remainingSec < 600 ? 'text-amber-300' : 'text-white');
+  }
+  const paceEl = document.getElementById('pace-status');
+  if (paceEl) {
+    const elapsed = s.totalSec - s.remainingSec;
+    const expectedDone = elapsed / 54;
+    const actualDone = s.answers.filter(a => a !== null).length;
+    const diff = actualDone - expectedDone;
+    if (diff >= -0.5) { paceEl.textContent = 'Nhịp độ tốt (≤54s/câu)'; paceEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300'; }
+    else if (diff >= -3) { paceEl.textContent = 'Hơi chậm — tăng tốc nhẹ'; paceEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300'; }
+    else { paceEl.textContent = 'Nguy cơ cháy giờ!'; paceEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/30 text-red-200'; }
+  }
+}
+
+function selectExamOpt(i) { const s = state.examSession; if (!s || s.finished) return; s.answers[s.current] = i; render(); }
+function toggleExamFlag() { const s = state.examSession; if (!s || s.finished) return; s.flags[s.current] = !s.flags[s.current]; render(); }
+function goExamQ(i) { const s = state.examSession; if (!s) return; s.current = Math.max(0, Math.min(s.questions.length - 1, i)); render(); }
+
+function reqSubmitExam() {
+  const s = state.examSession; if (!s || s.finished) return;
+  const left = s.answers.filter(a => a === null).length;
+  openModal({
+    title: left ? `Còn ${left} câu chưa chọn đáp án` : 'Nộp bài thi?',
+    message: left ? `Bạn còn ${left}/${s.questions.length} câu trống. Chắc chắn nộp bài ngay?` : 'Bạn đã hoàn thành toàn bộ đề. Nộp bài để xem điểm và giải thích chi tiết?',
+    confirmText: 'Nộp bài', icon: left ? '⚠️' : '✅',
+    onConfirm: () => submitExam(false),
+  });
+}
+
+function submitExam(auto = false) {
+  const s = state.examSession; if (!s || s.finished) return;
+  clearInterval(s.timerId); s.finished = true;
+  s.usedSec = s.totalSec - Math.max(0, s.remainingSec);
+  let ok = 0;
+  s.questions.forEach((q, idx) => {
+    const isR = s.answers[idx] === q.dAns;
+    if (isR) ok++;
+    recordAnswer(q.id, isR);
+  });
+  s.correct = ok; s.score = Number(((ok / s.questions.length) * 10).toFixed(2));
+  state.history.unshift({ id: Date.now(), date: new Date().toLocaleString('vi-VN'), mode: s.modeLabel, score: s.score, correct: ok, total: s.questions.length, usedSec: s.usedSec });
+  if (state.history.length > 40) state.history = state.history.slice(0, 40);
+  saveJSON(STORAGE_KEYS.history, state.history);
+  toast(auto ? 'Hết giờ! Tự động nộp bài.' : `Điểm của bạn: ${s.score}/10`);
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderExam() {
+  const s = state.examSession;
+  if (!s) {
+    return `
+      <div class="max-w-3xl mx-auto space-y-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-dut-navy text-dut-yellow">PHÒNG THI MÔ PHỎNG</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-dut-navy dark:text-white mt-2">Chọn cấu hình đề thi thử</h1>
+            <p class="text-sm text-slate-500 mt-1">Tự động đảo thứ tự câu hỏi và đáp án A/B/C/D mỗi lần bắt đầu. Kèm thanh nhịp độ <strong>54 giây/câu</strong>.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            ${Object.entries(EXAM_MODES).map(([k, m]) => `
+              <button onclick="state.examMode='${k}'; render()" class="text-left p-4 rounded-2xl border-2 transition-all ${state.examMode===k ? 'border-dut-navy dark:border-dut-gold bg-blue-50/70 dark:bg-slate-800' : 'border-slate-200 dark:border-slate-700 hover:border-dut-blue/50'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-sm text-slate-900 dark:text-white">${m.label}</span>
+                  <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700">${m.total}c / ${m.mins}p</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${m.desc}</p>
+              </button>
+            `).join('')}
+          </div>
+          <button onclick="startExam()" class="w-full py-3.5 rounded-2xl bg-dut-navy hover:bg-dut-blue text-white font-extrabold text-base shadow-lg border-b-4 border-dut-gold">🚀 Bắt đầu làm bài ngay</button>
+        </div>
+      </div>
+    `;
+  }
+  if (s.finished) return renderExamResult(s);
+
+  const q = s.questions[s.current];
+  const tp = TOPIC_MAP[q.cat];
+  const done = s.answers.filter(a => a !== null).length;
+  const letters = ['A','B','C','D'];
+  const elapsed = s.totalSec - s.remainingSec;
+  const expectedDone = elapsed / 54;
+  const diff = done - expectedDone;
+  const paceCls = diff >= -0.5 ? 'bg-emerald-500/20 text-emerald-300' : diff >= -3 ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/30 text-red-200';
+  const paceTxt = diff >= -0.5 ? 'Nhịp độ tốt (≤54s/câu)' : diff >= -3 ? 'Hơi chậm — tăng tốc nhẹ' : 'Nguy cơ cháy giờ!';
+
+  return `
+    <div class="grid lg:grid-cols-[1fr_300px] gap-5 items-start">
+      <div class="space-y-4">
+        <div class="bg-dut-navy text-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span id="exam-timer" class="font-mono-num text-2xl font-extrabold tabular-nums ${s.remainingSec<300?'text-red-400 timer-critical':s.remainingSec<600?'text-amber-300':'text-white'}">${fmtTime(s.remainingSec)}</span>
+            <span id="pace-status" class="text-xs font-bold px-2.5 py-1 rounded-full ${paceCls}">${paceTxt}</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-mono-num bg-white/15 px-3 py-1.5 rounded-lg font-bold">${done}/${s.questions.length}</span>
+            <button onclick="reqSubmitExam()" class="px-4 py-1.5 rounded-lg bg-dut-gold hover:bg-dut-yellow text-dut-navy font-extrabold text-xs">Nộp bài</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-num text-sm font-extrabold px-2.5 py-1 rounded-lg ${tp.isFpt?'bg-fpt-orange':'bg-dut-navy'} text-white">Câu ${s.current+1}/${s.questions.length}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${tp.badge}">${tp.short}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${DIFF_MAP[q.diff].cls}">${DIFF_MAP[q.diff].label}</span>
+            </div>
+            <button onclick="toggleExamFlag()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${s.flags[s.current]?'bg-amber-100 border-amber-400 text-amber-900':'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${s.flags[s.current]?'🚩 Đã gắn cờ':'🏳️ Gắn cờ (F)'}</button>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">${esc(q.q)}</h2>
+          <div class="space-y-2.5">
+            ${q.dOpts.map((opt, idx) => {
+              const sel = s.answers[s.current] === idx;
+              return `<button onclick="selectExamOpt(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${sel?'border-dut-blue dark:border-dut-gold bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700 hover:border-dut-blue/60'}">
+                <span class="w-7 h-7 rounded-lg font-mono-num text-sm font-extrabold flex items-center justify-center shrink-0 ${sel?'bg-dut-navy text-dut-yellow':'bg-slate-100 dark:bg-slate-800'}">${letters[idx]}</span>
+                <span class="text-sm sm:text-base leading-relaxed">${esc(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="goExamQ(${s.current-1})" ${s.current===0?'disabled':''} class="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 disabled:opacity-40">← Trước</button>
+            <button onclick="goExamQ(${s.current+1})" ${s.current===s.questions.length-1?'disabled':''} class="px-4 py-2 rounded-xl text-sm font-bold bg-dut-navy hover:bg-dut-blue text-white disabled:opacity-40">Tiếp →</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm lg:sticky lg:top-20 space-y-3">
+        <div class="text-sm font-bold text-dut-navy dark:text-white">Bản đồ câu hỏi (${done}/${s.questions.length})</div>
+        <div class="grid grid-cols-10 lg:grid-cols-5 gap-1.5">
+          ${s.questions.map((qq, i) => {
+            let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            if (s.answers[i] !== null) cls = 'bg-dut-blue text-white';
+            if (s.flags[i]) cls = 'bg-amber-400 text-dut-navy';
+            if (i === s.current) cls += ' ring-2 ring-offset-2 ring-dut-gold dark:ring-offset-slate-900';
+            return `<button onclick="goExamQ(${i})" class="h-8 rounded-lg font-mono-num text-xs font-bold transition-all ${cls}">${i+1}</button>`;
+          }).join('')}
+        </div>
+        <div class="text-[11px] text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">Phím tắt: <kbd class="font-mono-num bg-slate-100 dark:bg-slate-800 px-1 rounded">1-4</kbd> chọn • <kbd class="font-mono-num bg-slate-100 dark:bg-slate-800 px-1 rounded">F</kbd> cờ • <kbd class="font-mono-num bg-slate-100 dark:bg-slate-800 px-1 rounded">←/→</kbd> chuyển</div>
+      </aside>
+    </div>
+  `;
+}
+
+function renderExamResult(s) {
+  const letters = ['A','B','C','D'];
+  const stats = TOPICS.map(t => {
+    const idxs = s.questions.map((q, i) => q.cat === t.id ? i : -1).filter(i => i !== -1);
+    if (!idxs.length) return null;
+    const ok = idxs.filter(i => s.answers[i] === s.questions[i].dAns).length;
+    return { t, ok, tot: idxs.length, pct: Math.round((ok / idxs.length) * 100) };
+  }).filter(Boolean);
+  const shown = s.questions.map((q, i) => {
+    const r = s.answers[i] === q.dAns;
+    if (s.resultFilter === 'wrong' && r) return -1;
+    if (s.resultFilter === 'right' && !r) return -1;
+    return i;
+  }).filter(i => i !== -1);
+
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-br from-dut-navy to-dut-blue text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <div class="text-xs font-bold uppercase text-dut-yellow">${s.modeLabel}</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="font-mono-num text-5xl sm:text-6xl font-extrabold text-dut-yellow">${s.score.toFixed(2)}</span>
+            <span class="text-xl text-blue-200 font-bold">/ 10.0</span>
+          </div>
+          <p class="text-sm text-blue-100 mt-1">Đúng <strong>${s.correct}/${s.questions.length}</strong> câu • Thời gian: <strong class="font-mono-num">${fmtTime(s.usedSec)}</strong> • Đã tự lưu câu sai vào Sổ tay.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="state.examSession=null; render()" class="px-4 py-2.5 rounded-xl bg-dut-gold text-dut-navy font-extrabold text-sm">🔄 Thi lại đề mới</button>
+          <button onclick="state.nbTab='wrong'; switchView('notebook')" class="px-4 py-2.5 rounded-xl bg-white/15 text-white font-bold text-sm border border-white/20">📕 Sổ tay câu sai</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <h2 class="font-extrabold text-dut-navy dark:text-white">Phân tích theo chuyên đề C1–C7</h2>
+        ${stats.map(st => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs sm:text-sm"><span class="font-semibold">${st.t.name}</span><span class="font-mono-num font-bold">${st.ok}/${st.tot} (${st.pct}%)</span></div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${st.pct>=80?'bg-emerald-500':st.pct>=50?'bg-dut-gold':'bg-rose-500'}" style="width:${st.pct}%"></div></div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-extrabold text-lg text-dut-navy dark:text-white">Giải thích chi tiết (${shown.length} câu)</h2>
+          <div class="flex gap-1.5 text-xs font-bold">
+            ${[['all','Tất cả'],['wrong','Chỉ câu sai'],['right','Câu đúng']].map(([k,l])=>`<button onclick="state.examSession.resultFilter='${k}'; render()" class="px-3 py-1.5 rounded-lg border ${s.resultFilter===k?'bg-dut-navy text-white border-dut-navy':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${l}</button>`).join('')}
+          </div>
+        </div>
+        ${shown.map(i => {
+          const q = s.questions[i], ua = s.answers[i], ok = ua === q.dAns;
+          return `<div class="bg-white dark:bg-slate-900 border-l-4 ${ok?'border-emerald-500':'border-rose-500'} border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5">
+            <div class="flex flex-wrap justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2"><span class="font-mono-num font-bold">Câu ${i+1}</span><span class="px-2 py-0.5 rounded-full font-bold ${TOPIC_MAP[q.cat].badge}">${TOPIC_MAP[q.cat].short}</span><span class="text-slate-500">${esc(q.src)}</span></div>
+              <span class="font-bold ${ok?'text-emerald-600':'text-rose-600'}">${ok?'✅ Đúng':ua===null?'⚪ Trống':'❌ Sai'}</span>
+            </div>
+            <div class="font-bold">${esc(q.q)}</div>
+            <div class="grid sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              ${q.dOpts.map((o, idx)=>`<div class="p-2.5 rounded-xl border ${idx===q.dAns?'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 font-semibold':idx===ua&&!ok?'bg-rose-50 dark:bg-rose-950/40 border-rose-500':'border-slate-200 dark:border-slate-700 text-slate-500'}"><span class="font-mono-num font-bold mr-1">${letters[idx]}.</span>${esc(o)}</div>`).join('')}
+            </div>
+            <div class="text-xs sm:text-sm bg-blue-50/70 dark:bg-slate-800 rounded-xl p-3"><strong>💡 Giải thích:</strong> ${esc(q.exp)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// =====================================================================
+// 8. VIEW 3: PRACTICE MODE (WITH SPRINT 54s/QUESTION)
+// =====================================================================
+function startWeakestTopic(cat) { state.pConfig = { cat, diff: 'all', count: 'all', sprint: false }; state.view = 'practice'; startPractice(); }
+function startSprint54() { state.pConfig = { cat: 'all', diff: 'all', count: '20', sprint: true }; state.view = 'practice'; startPractice(); }
+function startWeaknessDrill() {
+  const wrongQs = QUESTIONS.filter(q => state.qstats[q.id]?.lastWrong);
+  if (!wrongQs.length) return toast('Bạn không có câu sai nào đang chờ khắc phục!');
+  state.view = 'practice'; startPractice(wrongQs, true);
+}
+
+function startPractice(customQs = null, isDrill = false) {
+  stopPracticeTimer();
+  let pool = customQs ? [...customQs] : [...QUESTIONS];
+  if (!customQs) {
+    if (state.pConfig.cat !== 'all') pool = pool.filter(q => q.cat === state.pConfig.cat);
+    if (state.pConfig.diff !== 'all') {
+      if (state.pConfig.diff === 'hard_trap') pool = pool.filter(q => q.diff === 'hard' || q.diff === 'trap');
+      else pool = pool.filter(q => q.diff === state.pConfig.diff);
+    }
+    pool = shuffle(pool);
+    if (state.pConfig.count !== 'all') pool = pool.slice(0, Number(state.pConfig.count));
+  }
+  if (!pool.length) return toast('Không có câu hỏi khớp bộ lọc!');
+  state.pSession = {
+    questions: pool.map(q => prepQ(q, true)), current: 0,
+    answers: new Array(pool.length).fill(null), isDrill,
+    sprint: state.pConfig.sprint, qTimer: 54, timerId: null,
+  };
+  if (state.pSession.sprint) startQTimer();
+  render();
+}
+
+function startQTimer() {
+  stopPracticeTimer();
+  if (!state.pSession || !state.pSession.sprint) return;
+  state.pSession.qTimer = 54;
+  state.pSession.timerId = setInterval(() => {
+    if (!state.pSession || state.pSession.answers[state.pSession.current] !== null) return;
+    state.pSession.qTimer--;
+    const el = document.getElementById('p-qtimer');
+    if (el) el.textContent = `${Math.max(0, state.pSession.qTimer)}s`;
+    if (state.pSession.qTimer <= 0) {
+      selectPracticeOpt(-1); // timeout counts as wrong
+    }
+  }, 1000);
+}
+
+function selectPracticeOpt(idx) {
+  const s = state.pSession; if (!s || s.answers[s.current] !== null) return;
+  stopPracticeTimer();
+  s.answers[s.current] = idx;
+  const q = s.questions[s.current];
+  recordAnswer(q.id, idx === q.dAns);
+  render();
+}
+
+function navPractice(delta) {
+  const s = state.pSession; if (!s) return;
+  s.current = Math.max(0, Math.min(s.questions.length - 1, s.current + delta));
+  if (s.sprint && s.answers[s.current] === null) startQTimer();
+  render();
+}
+
+function renderPractice() {
+  const s = state.pSession;
+  const letters = ['A','B','C','D'];
+  const controls = `
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-xl font-extrabold text-dut-navy dark:text-white">Luyện tập theo chuyên đề & độ khó</h1>
+        <label class="flex items-center gap-2 text-xs font-bold text-fpt-orange cursor-pointer">
+          <input type="checkbox" ${state.pConfig.sprint?'checked':''} onchange="state.pConfig.sprint=this.checked" class="accent-fpt-orange w-4 h-4" />
+          Chế độ Sprint 54s/câu
+        </label>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <select onchange="state.pConfig.cat=this.value" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+          <option value="all" ${state.pConfig.cat==='all'?'selected':''}>Tất cả 7 chuyên đề</option>
+          ${TOPICS.map(t=>`<option value="${t.id}" ${state.pConfig.cat===t.id?'selected':''}>${t.name}</option>`).join('')}
+        </select>
+        <select onchange="state.pConfig.diff=this.value" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+          <option value="all" ${state.pConfig.diff==='all'?'selected':''}>Tất cả độ khó</option>
+          <option value="easy" ${state.pConfig.diff==='easy'?'selected':''}>Dễ</option>
+          <option value="medium" ${state.pConfig.diff==='medium'?'selected':''}>Trung bình</option>
+          <option value="hard_trap" ${state.pConfig.diff==='hard_trap'?'selected':''}>Khó & Bẫy thi</option>
+        </select>
+        <select onchange="state.pConfig.count=this.value" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+          <option value="10" ${state.pConfig.count==='10'?'selected':''}>10 câu</option>
+          <option value="20" ${state.pConfig.count==='20'?'selected':''}>20 câu</option>
+          <option value="all" ${state.pConfig.count==='all'?'selected':''}>Tất cả khớp</option>
+        </select>
+        <button onclick="startPractice()" class="px-4 py-2.5 rounded-xl bg-dut-navy hover:bg-dut-blue text-white font-bold text-sm">Bắt đầu luyện</button>
+      </div>
+    </div>
+  `;
+
+  if (!s) return `<div class="space-y-5">${controls}<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Chọn chuyên đề và độ khó để bắt đầu luyện tập chấm điểm tức thì.</div></div>`;
+
+  const q = s.questions[s.current], tp = TOPIC_MAP[q.cat], ua = s.answers[s.current], done = ua !== null;
+  const isBm = state.bookmarks.includes(q.id);
+
+  return `
+    <div class="space-y-5">${controls}
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono-num font-extrabold px-2.5 py-1 rounded-lg ${tp.isFpt?'bg-fpt-orange':'bg-dut-navy'} text-white">${s.current+1}/${s.questions.length}</span>
+            <span class="px-2.5 py-1 rounded-full font-bold ${tp.badge}">${tp.short}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold ${DIFF_MAP[q.diff].cls}">${DIFF_MAP[q.diff].label}</span>
+            ${s.isDrill?'<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Weakness Drill</span>':''}
+          </div>
+          <div class="flex items-center gap-2">
+            ${s.sprint && !done ? `<span id="p-qtimer" class="font-mono-num font-extrabold px-2.5 py-1 rounded-lg bg-orange-100 text-fpt-orange">${s.qTimer}s</span>` : ''}
+            <button onclick="toggleBookmark('${q.id}')" class="px-2.5 py-1 rounded-lg border font-bold ${isBm?'bg-amber-100 border-amber-400 text-amber-900':'border-slate-200 dark:border-slate-700'}">${isBm?'★ Đã lưu':'☆ Lưu'}</button>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-medium">Nguồn: ${esc(q.src)}</div>
+        <h2 class="text-lg sm:text-xl font-bold leading-relaxed">${esc(q.q)}</h2>
+        <div class="space-y-2.5">
+          ${q.dOpts.map((opt, idx) => {
+            let cls = 'border-slate-200 dark:border-slate-700 hover:border-dut-blue/60';
+            if (done) {
+              if (idx === q.dAns) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 font-semibold';
+              else if (idx === ua) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 font-semibold';
+              else cls = 'border-slate-200 dark:border-slate-800 opacity-60';
+            }
+            return `<button onclick="selectPracticeOpt(${idx})" ${done?'disabled':''} class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${cls}">
+              <span class="w-7 h-7 rounded-lg font-mono-num text-sm font-extrabold flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800">${letters[idx]}</span>
+              <span class="text-sm sm:text-base leading-relaxed">${esc(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${done ? `<div class="p-4 rounded-xl bg-blue-50/80 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 text-sm space-y-1">
+          <div class="font-bold ${ua===q.dAns?'text-emerald-700 dark:text-emerald-400':'text-rose-700 dark:text-rose-400'}">${ua===q.dAns?'✅ Chính xác!':ua===-1?'⏱️ Hết 54 giây!':'❌ Chưa đúng!'}</div>
+          <p class="leading-relaxed">${esc(q.exp)}</p>
+        </div>` : ''}
+        <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button onclick="navPractice(-1)" ${s.current===0?'disabled':''} class="px-4 py-2 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 disabled:opacity-40">← Trước</button>
+          <button onclick="navPractice(1)" ${s.current===s.questions.length-1?'disabled':''} class="px-4 py-2 rounded-xl text-sm font-bold bg-dut-navy hover:bg-dut-blue text-white disabled:opacity-40">Tiếp →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =====================================================================
+// 9. VIEW 4: NOTEBOOK (WRONG / FLAGGED / HISTORY)
+// =====================================================================
+function renderNotebook() {
+  const wrongList = QUESTIONS.filter(q => state.qstats[q.id]?.wrong > 0).sort((a, b) => (state.qstats[b.id].wrong) - (state.qstats[a.id].wrong));
+  const flaggedList = QUESTIONS.filter(q => state.bookmarks.includes(q.id));
+  const letters = ['A','B','C','D'];
+
+  return `
+    <div class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-extrabold text-dut-navy dark:text-white">Sổ tay câu sai, Đánh dấu & Lịch sử</h1>
+        <div class="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold">
+          <button onclick="state.nbTab='wrong'; render()" class="px-3 py-1.5 rounded-lg ${state.nbTab==='wrong'?'bg-dut-navy text-white':''}">Hay sai (${wrongList.length})</button>
+          <button onclick="state.nbTab='flagged'; render()" class="px-3 py-1.5 rounded-lg ${state.nbTab==='flagged'?'bg-dut-navy text-white':''}">Đánh dấu (${flaggedList.length})</button>
+          <button onclick="state.nbTab='history'; render()" class="px-3 py-1.5 rounded-lg ${state.nbTab==='history'?'bg-dut-navy text-white':''}">Lịch sử (${state.history.length})</button>
+        </div>
+      </div>
+
+      ${state.nbTab === 'wrong' ? `
+        <div class="space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <p class="text-sm text-slate-500">Trả lời đúng <strong>2 lần liên tiếp</strong> trong Weakness Drill để tự động khắc phục.</p>
+            <button onclick="startWeaknessDrill()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">🔁 Luyện lại ngay (Weakness Drill)</button>
+          </div>
+          ${wrongList.map(q => {
+            const st = state.qstats[q.id];
+            const acc = Math.round((st.right / (st.right + st.wrong)) * 100);
+            return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2 shadow-sm">
+              <div class="flex flex-wrap justify-between gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-full font-bold ${TOPIC_MAP[q.cat].badge}">${TOPIC_MAP[q.cat].short}</span>
+                <span class="font-mono-num font-bold ${st.lastWrong?'text-rose-600':'text-emerald-600'}">Sai ${st.wrong} • Đúng ${st.right} (${acc}%) ${st.lastWrong?'• Cần ôn':'• Đã khắc phục'}</span>
+              </div>
+              <div class="font-bold text-sm sm:text-base">${esc(q.q)}</div>
+              <div class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-semibold">Đáp án: ${letters[q.ans]}. ${esc(q.opts[q.ans])}</div>
+            </div>`;
+          }).join('') || '<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">🎉 Chưa có câu làm sai nào!</div>'}
+        </div>
+      ` : ''}
+
+      ${state.nbTab === 'flagged' ? `
+        <div class="space-y-3">
+          ${flaggedList.length ? `<button onclick="state.view='practice'; startPractice(QUESTIONS.filter(q=>state.bookmarks.includes(q.id)))" class="px-4 py-2 rounded-xl bg-dut-gold text-dut-navy text-xs sm:text-sm font-bold">🔁 Luyện bộ đánh dấu</button>` : ''}
+          ${flaggedList.map(q => `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between text-xs"><span class="px-2 py-0.5 rounded-full font-bold ${TOPIC_MAP[q.cat].badge}">${TOPIC_MAP[q.cat].short}</span><button onclick="toggleBookmark('${q.id}')" class="text-rose-600 font-bold">Bỏ lưu</button></div>
+            <div class="font-bold text-sm sm:text-base">${esc(q.q)}</div>
+            <div class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-semibold">${letters[q.ans]}. ${esc(q.opts[q.ans])}</div>
+          </div>`).join('') || '<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500">Chưa có câu hỏi nào được đánh dấu.</div>'}
+        </div>
+      ` : ''}
+
+      ${state.nbTab === 'history' ? `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 dark:bg-slate-800 text-xs uppercase text-slate-500"><tr><th class="p-3">Ngày giờ</th><th class="p-3">Chế độ</th><th class="p-3">Điểm/10</th><th class="p-3">Đúng</th><th class="p-3">Thời gian</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${state.history.map(h=>`<tr><td class="p-3 font-mono-num text-xs">${esc(h.date)}</td><td class="p-3 text-xs font-semibold">${esc(h.mode||'Thi thử')}</td><td class="p-3 font-mono-num font-extrabold ${h.score>=8?'text-emerald-600':h.score>=5?'text-dut-blue':'text-rose-600'}">${h.score.toFixed(2)}</td><td class="p-3 font-mono-num">${h.correct}/${h.total}</td><td class="p-3 font-mono-num">${fmtTime(h.usedSec||0)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center py-8 text-slate-500">Chưa có lịch sử thi.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+// =====================================================================
+// 10. VIEW 5: FLASHCARDS 3D (54 CARDS)
+// =====================================================================
+function initFC(doShuf = false) {
+  let list = [...FLASHCARDS];
+  if (state.fcGroup === 'core') list = list.filter(c => c.topic === 'c1' || c.topic === 'c2' || c.topic === 'c3' || c.topic === 'c4' || c.topic === 'c5');
+  else if (state.fcGroup === 'fpt') list = list.filter(c => c.topic === 'c6' || c.topic === 'c7');
+  else if (state.fcGroup === 'trap') list = list.filter(c => c.group === 'trap');
+  else if (state.fcGroup === 'unlearned') list = list.filter(c => !state.fcKnown.includes(c.id));
+  if (doShuf) list = shuffle(list);
+  state.fcList = list; state.fcIndex = 0; state.fcFlipped = false;
+}
+
+function toggleFcKnown(id) {
+  if (state.fcKnown.includes(id)) state.fcKnown = state.fcKnown.filter(x => x !== id);
+  else state.fcKnown.push(id);
+  saveJSON(STORAGE_KEYS.fcKnown, state.fcKnown);
+  render();
+}
+
+function renderFlashcards() {
+  if (!state.fcList.length) initFC(false);
+  const c = state.fcList[state.fcIndex] || FLASHCARDS[0];
+  const tp = TOPIC_MAP[c.topic];
+  const known = state.fcKnown.includes(c.id);
+  return `
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl font-extrabold text-dut-navy dark:text-white">Flashcards 3D (${FLASHCARDS.length} thẻ)</h1>
+        <span class="font-mono-num text-xs font-bold text-emerald-600">Đã thuộc: ${state.fcKnown.length}/${FLASHCARDS.length}</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+        ${[['all','Tất cả'],['core','Lý thuyết C1–C5'],['fpt','Kiến tập FPT'],['trap','Bẫy & Số liệu'],['unlearned','Chưa thuộc']].map(([k,l])=>`<button onclick="state.fcGroup='${k}'; initFC(false); render()" class="px-3 py-1.5 rounded-lg border ${state.fcGroup===k?'bg-dut-navy text-white border-dut-navy':'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${l}</button>`).join('')}
+        <button onclick="initFC(true); toast('Đã đảo thứ tự thẻ'); render()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">🔀 Đảo</button>
+      </div>
+
+      ${!state.fcList.length ? `<div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed text-slate-500">🎉 Bạn đã thuộc hết thẻ trong nhóm này!</div>` : `
+        <div class="perspective-1000 h-72 sm:h-80 cursor-pointer" onclick="state.fcFlipped=!state.fcFlipped; render()">
+          <div class="flip-card h-full ${state.fcFlipped?'is-flipped':''}">
+            <div class="flip-card-inner">
+              <div class="flip-card-face rounded-3xl ${tp.isFpt?'bg-gradient-to-br from-[#B8450A] to-fpt-orange':'bg-gradient-to-br from-dut-navy to-dut-blue'} text-white p-7 shadow-xl flex flex-col justify-between border-b-4 border-dut-gold">
+                <div class="flex justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-white/20 font-bold">${tp.short}</span><span class="font-mono-num">${state.fcIndex+1}/${state.fcList.length}</span></div>
+                <div class="text-center text-xl sm:text-2xl font-extrabold leading-snug">${esc(c.front)}</div>
+                <div class="text-center text-xs text-white/80">Chạm hoặc nhấn <kbd class="font-mono-num bg-white/20 px-1.5 py-0.5 rounded">Space</kbd> để lật</div>
+              </div>
+              <div class="flip-card-face flip-card-back rounded-3xl bg-white dark:bg-slate-900 border-2 ${tp.isFpt?'border-fpt-orange':'border-dut-gold'} p-7 shadow-xl flex flex-col justify-between">
+                <div class="flex justify-between text-xs"><span class="font-bold text-dut-navy dark:text-dut-yellow">Ghi nhớ nhanh</span><span class="font-mono-num text-slate-400">${state.fcIndex+1}/${state.fcList.length}</span></div>
+                <div class="text-center text-base sm:text-lg font-medium leading-relaxed">${esc(c.back)}</div>
+                <div class="text-center text-xs text-slate-400">Chạm để quay lại mặt trước</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="state.fcIndex=Math.max(0,${state.fcIndex-1}); state.fcFlipped=false; render()" ${state.fcIndex===0?'disabled':''} class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Trước</button>
+          <button onclick="toggleFcKnown('${c.id}')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold ${known?'bg-emerald-600 text-white':'bg-amber-100 text-amber-900 border border-amber-300'}">${known?'✅ Đã thuộc':'○ Cần ôn lại'}</button>
+          <button onclick="state.fcIndex=Math.min(${state.fcList.length-1},${state.fcIndex+1}); state.fcFlipped=false; render()" ${state.fcIndex===state.fcList.length-1?'disabled':''} class="px-4 py-2.5 rounded-xl bg-dut-navy text-white text-sm font-bold disabled:opacity-40">Sau →</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// =====================================================================
+// 11. VIEW 6: CHEAT SHEET (7 TABS + REALTIME SEARCH)
+// =====================================================================
+function hlText(html, q) {
+  if (!q || !q.trim()) return html;
+  const safe = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return html.replace(new RegExp(`(${safe})(?![^<]*>)`, 'gi'), '<mark class="hl">$1</mark>');
+}
+
+function renderCheatSheet() {
+  const tabs = [
+    ['fpt_eco', '1. FPT: Hệ sinh thái'],
+    ['fpt_ai', '2. FPT: AI-First & Academy'],
+    ['dut', '3. DUT & Khoa CNTT'],
+    ['httt', '4. HTTT & CĐS'],
+    ['cmcn4', '5. 4.0, IoT & ATTT'],
+    ['career_eth', '6. Nghề IT & Đạo đức'],
+    ['traps', '7. Bẫy đề & Mâu thuẫn'],
+  ];
+  const body = getCheatBody(state.csTab);
+  return `
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-extrabold text-dut-navy dark:text-white">Cheat Sheet 7 Tab tra cứu siêu tốc</h1>
+        <input type="text" value="${esc(state.csQuery)}" oninput="state.csQuery=this.value; render()" placeholder="🔍 Tìm từ khóa (vd: CASAN, ISO, 4430...)"
+          class="w-full sm:w-72 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-dut-gold" />
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${tabs.map(([k,l])=>`<button onclick="state.csTab='${k}'; render()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${state.csTab===k ? (k.startsWith('fpt')?'bg-fpt-orange text-white border-fpt-orange':'bg-dut-navy text-white border-dut-navy') : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${l}</button>`).join('')}
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm text-sm leading-relaxed space-y-4">
+        ${hlText(body, state.csQuery)}
+      </div>
+    </div>
+  `;
+}
+
+function getCheatBody(tab) {
+  if (tab === 'fpt_eco') return `
+    <h2 class="text-lg font-extrabold text-fpt-orange">Tab 1 — Kiến tập FPT Software: Hệ sinh thái, Toàn cầu & Văn hóa</h2>
+    <div class="grid md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+      <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800"><strong>Technology:</strong> FPT Software, IS, Smart Cloud, Digital, Automotive, Semiconductor. Top 40 châu Á (Gartner), #1 VN, 2 AI Factories TOP500 (#36, #38), đơn hàng <strong>70M chip & 10 mẫu chip</strong>.</div>
+      <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800"><strong>Telecom:</strong> FPT Telecom, FPT Online. #1 Cloud & DC, Top 3 Telecom VN, VnExpress &gt;40M độc giả, FPT Play độc quyền <strong>FIFA Club World Cup 2025™ & EPL 2026–2031</strong>.</div>
+      <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800"><strong>Education:</strong> 152.000+ SV/HS • FPTU #80 thế giới SDG8 (THE) • FSB hạng "Excellent" (EdUniversal).</div>
+      <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800"><strong>Retail & Dist:</strong> Long Châu phủ <strong>34 tỉnh/thành</strong>, 50 trung tâm tiêm chủng (&lt;1 năm). Synnex FPT: Cisco best distributor 8 năm. FPT Shop: Apple Premium Reseller.</div>
+      <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-slate-800 md:col-span-2"><strong>Strategic Tech Steering Committee:</strong> QACI (cam kết <strong>100M USD</strong>), FPT UAV, FMT Railway Mobility, FPT Cyber Security, DCS 5.0.</div>
+    </div>
+    <p><strong>Toàn cầu:</strong> <strong>90+ offices, 30+ countries</strong> (Americas 5, Europe & ME 12, Asia 15). <strong>Global Delivery:</strong> Onshore (gần khách, định hình yêu cầu) • Nearshore (dev/test phối hợp onsite) • Offshore (chuyên sâu, lệch múi giờ 24/7: VN, India, Myanmar).</p>
+    <p><strong>Tuyển dụng & Happy Employees:</strong> 8.000+ tuyển/năm • 10% attrition • 32% nữ • 25 ngày lấp vị trí • 52% Gen-Z (+15%/năm) • CEFR B2–C1 • 87% hạnh phúc • TOP 10 VN • 21M km Happy Run (~537 vòng Trái Đất) • 155.600+ ghi nhận MyFPT • 30% năng suất/năm • 5M giờ học (109.000+ giờ AI cơ bản) • 3.000+ sáng kiến/năm.</p>
+    <p><strong>Ngoại ngữ 2025:</strong> 6 ngôn ngữ • 3 nhánh (General A1–C1, Business F1–F3, Mentor TalkTalk/TalkDI) • Edutech 4 bước (Landing Page → Learning App → Speaking Hub → Assessment Center) • <strong>B2 = N2 = Topik 5 = HSK 6 • C1 = N1 = Topik 6 = HSK 7,8,9</strong>.</p>`;
+  if (tab === 'fpt_ai') return `
+    <h2 class="text-lg font-extrabold text-fpt-orange">Tab 2 — Kiến tập FPT Software: AI-First, FLEZiPT, CASAN & Academy</h2>
+    <p><strong>Tam giác ASK ("YOU CAN MAKE IT"):</strong> <span class="font-bold text-fpt-orange">Attitude 70%</span> – <strong>Skills 26%</strong> – Knowledge 4%. 3 phẩm chất: Continuous learning, Responsibility, Proactiveness.</p>
+    <p><strong>5 mảnh ghép chuẩn bị:</strong> Education (GPA, nền tảng) • Soft skills • Foreign languages • International certs (OCA/ISTQB/AWS/PMP/CISSP/CEH/CCNA) • Practical experience (Internship, GitHub/Portfolio).</p>
+    <p><strong>CASAN (AI Maturity):</strong> 1. Curious → 2. Augmented → 3. Standard → 4. Automatic → 5. Native.</p>
+    <p><strong>Flezi Workforce (5 tầng):</strong> Flezi-F (~32K/100%) → Flezi-E1 Core (~22K/85%*) → Flezi-E2 CyberSec (~4K/20%) → Flezi-E3 Advance (~2.2K/10%, SA & Dev03+) → Flezi-L Leadership (~90+/1%).</p>
+    <p><strong>5 AI Programs:</strong> AI for Everyone • AI-Augmented Engineer (cả non-dev) • AI Application Engineer (LLM/Agents/<strong>RAG</strong>) • AI Champions & Experts (tune model & hạ tầng) • AI Leaderships (strategy/governance/risk).</p>
+    <p><strong>ISO/IEC 42001:2023 (AIMS):</strong> SGS VN25/00000670 (24/12/2025 – 23/12/2028) • NVIDIA 9.700+ • ServiceNow AI 1.700+ • PMI-CPMAI 30+ • Others 2.500+ • AI-Augmented Dev 25.000+ (100%).</p>
+    <p><strong>FLEZiPT:</strong> Speed, Scalability, Efficiency, Security, Flexibility • Allies: NVIDIA, Microsoft, SAP, AWS, Google Cloud • Vertical: FleziNergy, iSuite, MediSight, ONE, MaaZ.</p>
+    <p><strong>Learning Galaxy (6 hành tinh miễn phí email FPT):</strong> DataCamp, LinkedIn Learning, Coursera, Harvard Business Impact, LevelUp, SkillUp.</p>
+    <p><strong>FPT Academy:</strong> Campus Connect (20K) → Foundation (5K+/năm) → Continuous (300K+/năm) → Leadership (2.000+) • 6 chiều (Technical, Soft, Process, Domain, Business, Behavioral) • 5 ĐH đối tác (NUS, NTU, SMU, aivancity, Sheffield).</p>`;
+  if (tab === 'dut') return `
+    <h2 class="text-lg font-extrabold text-dut-navy dark:text-dut-yellow">Tab 3 — Trường ĐHBK (DUT), Khoa CNTT & Nghịch lý Jevons (Doc 12)</h2>
+    <p>11/7/1975 thành lập (2025: 50 năm) • Triết lý: <strong>Tư duy – Sáng tạo – Nhân ái</strong> • 240.291 m² • 545 cán bộ (74,4% TS) • 17.439 SV.</p>
+    <p>Khoa CNTT: 1982 MINSK-22 • 1984 2 Apple IIe • 1994 khóa đầu 29 SV (92T) • 1996 QĐ 4430/GD-ĐT • 2001 CNTT&ĐTVT → 2005 CNTT • 2026 ATTT không gian số & Kỹ sư tài năng • 30 GV&NV (02 PGS, 14 TS, 02 NCS, 09 ThS) • 155 TC • Phòng C103 (ICPC), C105 (không dây), C128 (thực hành), C201, LG CyberSecurity • Cựu SV 43,77% NV & 41,51% quản lý.</p>
+    <p>Nghịch lý Jevons (1865): "Hiệu quả không làm giảm nhu cầu — nó mở khóa nhu cầu." ATM +43% chi nhánh (300k→600k GDV) • GitHub 2025: +36M dev, +25% commit, 43.2M PR (+23%) • BLS +15% • VN cần &gt;700k, có ~530k.</p>`;
+  if (tab === 'httt') return `
+    <h2 class="text-lg font-extrabold text-dut-navy dark:text-dut-yellow">Tab 4 — HTTT, Phần cứng & Chuyển đổi số (Doc 13)</h2>
+    <p><strong>Data → Information → Knowledge</strong> • Mã hóa bit/file • 6 thành phần HTTT (<strong>Con người quan trọng nhất</strong>) • 4 thế hệ: Gen 1 (Chân không) → Gen 2 (Transistor) → Gen 3 (IC) → Gen 4 (VLSI/ULSI) • ENIAC (167 m², 30 tấn, 18.000 bóng, 150 kW, ~5.000 cộng/s) • ARPANET (1969) vs WWW (1991).</p>
+    <p><strong>CĐS:</strong> Digitization (giấy → PDF/Excel) • Digitalization (vân tay + PM, E-invoice) • Digital Transformation (app gọi xe tự thanh toán). Melvin Kranzberg (1986): "Công nghệ không tốt, cũng không xấu; nó cũng chẳng hề trung lập."</p>`;
+  if (tab === 'cmcn4') return `
+    <h2 class="text-lg font-extrabold text-dut-navy dark:text-dut-yellow">Tab 5 — CMCN 4.0, IoT 2026, Big Data, AI & ATTT (Doc 14)</h2>
+    <p><strong>CMCN 4.0:</strong> CPS • 4 thành phần IoT: Things, Connectivity, Data, Analytics • <strong>IoT 2026:</strong> AIoT, Edge AI & TinyML, 5G RedCap/Adv + Wi-Fi 6E/7 + NTN, <strong>Matter & Thread</strong>, AI Agent đa phương thức.</p>
+    <p><strong>Big Data:</strong> 3Vs (Volume, Velocity, Variety) • 1 ZB = 10²¹ byte • 60s = 1.820 TB, 698.445 Google search • <strong>AI:</strong> 1956 Dartmouth, 1958 LISP, 1972 PROLOG, 1982–92 FGCS, 1997 RoboCup • <strong>CIA:</strong> Confidentiality, Integrity (ít phổ biến nhưng nghiêm trọng hơn), Availability (DDoS).</p>`;
+  if (tab === 'career_eth') return `
+    <h2 class="text-lg font-extrabold text-dut-navy dark:text-dut-yellow">Tab 6 — Nghề nghiệp IT & Đạo đức (PDF 4 & PDF 5)</h2>
+    <p><strong>Nghề IT:</strong> BA & Tech Sales (không cần bằng kỹ thuật) • Tester (không cần code giỏi, hiểu mã) • SA (≥1 năm KN) • Lương: 12–25M / 40–70M+ • LGEDV (Automotive C++) • FPT (BrSE N2/N1, SOC ELK/Splunk) • Glory (15,5 tháng lương) • Code Engine (ALCOA+/GxP, ISTQB).</p>
+    <p><strong>Đạo đức:</strong> Norbert Wiener (1950) • ACM (1973) • Walter Maner (1976: "computer ethics") • James Moor (policy vacuums) & Deborah Johnson (1985) • Accuracy (thu thập) vs Access (quản lý) • Tội phạm đông nhất = <strong>nhân viên nội bộ bất mãn</strong> • 5 nguyên tắc Luciano Floridi: Lợi ích, Không gây hại, Tự chủ, Công bằng, Minh bạch.</p>`;
+  return `
+    <h2 class="text-lg font-extrabold text-rose-600 dark:text-rose-400">Tab 7 — 10 Bẫy đề & Điểm chưa thống nhất giữa các slide gốc</h2>
+    <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm">
+      <li><strong>Số khoa DUT:</strong> 2012 ghi 14 khoa vs slide Ban giám hiệu ghi <code>2026: 09 faculties</code>.</li>
+      <li><strong>Chức danh thầy Phạm Công Thắng:</strong> Quyền Trưởng khoa (PGS.TS) vs Phó Trưởng khoa (TS.).</li>
+      <li><strong>Năm mở CNTT:</strong> 1992 (slide Đào tạo) vs tuyển sinh khóa đầu 29 SV lớp 92T năm 1994 (slide Lịch sử).</li>
+      <li><strong>PDF 4:</strong> Danh sách 11 bước chuẩn bị nghề IT bị khuyết số 7 trên slide gốc.</li>
+      <li><strong>Flezi-E1:</strong> Slide ghi <code>~22K</code> kèm <code>85% of workforce</code> (chia cho ~32K thực ra ~69% — bám con số in nếu hỏi nguyên văn!).</li>
+      <li><strong>90+ Offices / 30+ Countries:</strong> Đếm thực tế trên slide có 5 + 12 + 15 = <strong>32</strong> quốc gia/vùng lãnh thổ.</li>
+      <li><strong>FPT Long Châu:</strong> Ghi <strong>34 provinces and cities</strong> (theo đơn vị hành chính Việt Nam mới sau sáp nhập).</li>
+      <li><strong>FPT Academy:</strong> Phân biệt <strong>5K+ graduations/year</strong> (Foundation) vs <strong>25.000+ Early-career Talents</strong> (Annual Volume).</li>
+      <li><strong>FLEZiPT:</strong> Nhãn dọc màu xanh hơi mờ (CudderGears/CoderGears) — không đưa vào câu hỏi trắc nghiệm bắt bẻ.</li>
+      <li><strong>ISO/IEC 42001:2023 (AIMS):</strong> Hệ thống quản lý AI (24/12/2025 – 23/12/2028) — đừng nhầm với ISO 27001 bảo mật!</li>
+    </ol>`;
+}
+
+// =====================================================================
+// 12. KEYBOARD SHORTCUTS & BOOTSTRAP
+// =====================================================================
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
+  if (state.view === 'exam' && state.examSession && !state.examSession.finished) {
+    const k = e.key.toLowerCase();
+    if (['1','2','3','4'].includes(k)) selectExamOpt(Number(k) - 1);
+    else if (['a','b','c','d'].includes(k)) selectExamOpt(['a','b','c','d'].indexOf(k));
+    else if (k === 'f') toggleExamFlag();
+    else if (e.key === 'ArrowRight') goExamQ(state.examSession.current + 1);
+    else if (e.key === 'ArrowLeft') goExamQ(state.examSession.current - 1);
+  }
+  if (state.view === 'flashcards' && state.fcList.length) {
+    if (e.code === 'Space') { e.preventDefault(); state.fcFlipped = !state.fcFlipped; render(); }
+    else if (e.key === 'ArrowRight') { state.fcIndex = Math.min(state.fcList.length - 1, state.fcIndex + 1); state.fcFlipped = false; render(); }
+    else if (e.key === 'ArrowLeft') { state.fcIndex = Math.max(0, state.fcIndex - 1); state.fcFlipped = false; render(); }
+  }
+});
+
+window.onload = function () {
+  initTheme();
+  initFC(false);
+  render();
+};
+</script>
+</body>
+</html>
